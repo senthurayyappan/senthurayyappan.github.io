@@ -101,7 +101,7 @@ test('article engagement follows the prose and table-of-contents layout', async 
 
   assert.match(
     article,
-    /<div className="article-layout">[\s\S]*?<\/aside>[\s\S]*?<\/div>\s*<div className="article-engagement">/,
+    /<div className="article-layout">[\s\S]*?<ArticleToc [^>]*\/>[\s\S]*?<\/div>\s*<div className="article-engagement">/,
   )
 })
 

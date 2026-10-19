@@ -5,6 +5,7 @@ import { CustomMDX } from '@/components/mdx'
 import { ReadingProgress } from '@/components/ReadingProgress'
 import { SketchArrow } from '@/components/SketchArrow'
 import { ArticleLikeButton } from '@/components/ArticleLikeButton'
+import { ArticleToc } from '@/components/ArticleToc'
 import { formatDate, getBlogPosts } from 'app/blog/utils'
 import { baseUrl } from 'app/sitemap'
 
@@ -114,18 +115,7 @@ export default function Blog({ params }) {
           <CustomMDX source={post.content} format={post.format} />
         </div>
 
-        {tableOfContents.length > 0 && (
-          <aside className="article-toc" aria-label="Table of contents">
-            <p>In this post</p>
-            <ol>
-              {tableOfContents.map((item) => (
-                <li key={item.slug} className={item.depth === 3 ? 'is-nested' : ''}>
-                  <a href={`#${item.slug}`}>{item.title}</a>
-                </li>
-              ))}
-            </ol>
-          </aside>
-        )}
+        {tableOfContents.length > 0 && <ArticleToc items={tableOfContents} />}
       </div>
 
       <div className="article-engagement">

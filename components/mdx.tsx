@@ -32,7 +32,9 @@ type ArticleImageProps = Omit<ImageProps, 'width' | 'height'> & {
 function ArticleImage({ caption, alt, width = 1200, height = 760, ...props }: ArticleImageProps) {
   return (
     <figure className="article-figure">
-      <Image alt={alt} width={width} height={height} sizes="(max-width: 767px) 92vw, 760px" {...props} />
+      <span className="article-figure__frame">
+        <Image alt={alt} width={width} height={height} sizes="(max-width: 767px) 92vw, 760px" {...props} />
+      </span>
       {(caption || alt) && <figcaption>{caption || alt}</figcaption>}
     </figure>
   )
@@ -52,7 +54,7 @@ function MarkdownImage({ 'data-figure': figure, title, alt, ...props }: React.Im
   if (!figure) return image
   return (
     <figure className="article-figure">
-      {image}
+      <span className="article-figure__frame">{image}</span>
       {(title || alt) && <figcaption>{title || alt}</figcaption>}
     </figure>
   )
@@ -69,7 +71,9 @@ function FloatImage({
 }: FloatImageProps) {
   return (
     <figure className={`article-float article-float--${side} article-float--${shape}`}>
-      <Image alt={alt} width={width} height={height} sizes="(max-width: 767px) 92vw, 360px" {...props} />
+      <span className="article-figure__frame">
+        <Image alt={alt} width={width} height={height} sizes="(max-width: 767px) 92vw, 360px" {...props} />
+      </span>
       {(caption || alt) && <figcaption>{caption || alt}</figcaption>}
     </figure>
   )

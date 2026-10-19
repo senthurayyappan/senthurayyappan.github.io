@@ -12,6 +12,9 @@ function usesFullHandwriting() {
 
 function applyFontPreference(fullHandwriting: boolean) {
   document.documentElement.classList.toggle(fullFontClass, fullHandwriting)
+  // Only an explicit choice reaches article bodies; see the script in app/layout.tsx.
+  if (fullHandwriting) document.documentElement.dataset.fontPreference = 'full'
+  else delete document.documentElement.dataset.fontPreference
 
   try {
     window.localStorage.setItem(fontPreferenceKey, fullHandwriting ? 'full' : 'selective')

@@ -95,6 +95,9 @@
 
 .dark {
   --dot-color: var(--sa-white);
+  /* Article links. --sa-blue on --sa-black is 3.7:1, under the 4.5:1 body-text floor;
+     this is the same hue, lightened to 5.3:1. */
+  --muted: #009899;
 }
 
 .site-shell {
@@ -440,77 +443,6 @@
 .recommendation-link:nth-of-type(3) .recommendation-icon { transform: rotate(1deg); }
 .recommendation-icon-echo { opacity: .38; }
 
-.prose .anchor {
-  @apply absolute invisible no-underline;
-
-  margin-left: -1em;
-  padding-right: 0.5em;
-  width: 80%;
-  max-width: 700px;
-  cursor: pointer;
-}
-
-.sidebar {
-  background-color: var(--background);
-}
-
-.anchor:hover {
-  @apply visible;
-}
-
-.prose a {
-  color: var(--muted);
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 150ms ease;
-}
-
-.prose a:hover,
-.prose a:focus-visible { color: var(--accent); }
-
-.prose {
-  max-width: 760px;
-  margin-inline: auto;
-  font-family: var(--font-reading);
-  font-size: clamp(1.05rem, 1.7vw, 1.2rem);
-  line-height: 1.78;
-}
-
-.prose h1, .prose h2, .prose h3, .prose h4 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
-.prose p, .prose ul, .prose ol, .prose pre, .prose blockquote { margin-block: 1.2em; }
-.prose img { margin-block: 2rem; }
-
-.prose .anchor:after {
-  @apply text-neutral-800 dark:text-neutral-700;
-  content: '#';
-}
-
-.prose *:hover > .anchor {
-  @apply visible;
-}
-
-.prose pre {
-  @apply overflow-x-auto border border-neutral-800 py-4 px-3 text-sm rounded-md;
-  background-color: var(--shiki-background);
-  position: relative;
-  border: 0;
-}
-
-.prose pre::after,
-.sketch-box::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: currentColor;
-  pointer-events: none;
-}
-
 .sketch-box { position: relative; border: 0 !important; }
 
 .sketch-rule-left {
@@ -531,71 +463,64 @@
   mask: var(--sketch-rule-v) center / 100% 100% no-repeat;
 }
 
-.dark .prose pre {
-  @apply border-neutral-400;
+.prose pre::after,
+.sketch-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  pointer-events: none;
 }
 
-.prose code {
-  @apply px-1 py-0.5;
+/* Article body. .prose only appears on blog articles, next to .article-prose (see
+   "Article page" below), which sets the column's size, colour and rhythm.
+
+   This used to be the starter template's prose block plus Tailwind @apply rules
+   layered on top, with the article rules forcing their way back in with !important.
+   One casualty: `tracking-tight` on .prose h2/h3 outranked the display-font group's
+   .08em, so article headings set the handwriting at -0.025em -- the same cramping
+   that was fixed on the article title. Headings now take the group's tracking. */
+.prose { font-family: var(--font-reading); }
+
+.prose a {
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 150ms ease;
 }
 
-.prose pre code {
-  @apply p-0;
-  border: initial;
-  line-height: 1.5;
+.prose a:hover,
+.prose a:focus-visible { color: var(--accent); }
+
+.prose :is(h1, h2, h3, h4) {
+  margin: 1.5rem 0 .5rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.prose h1 { font-size: 2.25rem; line-height: 1.11; }
+.prose h4 { font-size: 1.125rem; line-height: 1.56; }
+
+.prose p { margin-block: 1rem; }
+.prose :is(ul, ol, blockquote) { margin-block: 1.2em; }
+.prose ul { padding-left: 1.5rem; list-style: disc; }
+.prose ol { padding-left: 1.5rem; list-style: decimal; }
+.prose img { margin: 0; }
+
+.prose pre {
+  position: relative;
+  margin-block: 1.2em;
+  padding: 1rem .75rem;
+  overflow-x: auto;
+  border: 0;
+  background-color: var(--shiki-background);
+  font-size: .875rem;
+  line-height: 1.25rem;
 }
 
-.prose code span {
-  @apply font-medium;
-}
-
-.prose img {
-  /* Don't apply styles to next/image */
-  @apply m-0;
-}
-
-.prose p {
-  @apply my-4 text-neutral-800; 
-}
-
-.dark .prose p {
-  @apply text-neutral-200;
-}
-
-.prose h1 {
-  @apply text-4xl font-medium tracking-tight mt-6 mb-2;
-}
-
-.prose h2 {
-  @apply text-xl font-medium tracking-tight mt-6 mb-2;
-}
-
-.prose h3 {
-  @apply text-xl font-medium tracking-tight mt-6 mb-2;
-}
-
-.prose h4 {
-  @apply text-lg font-medium tracking-tight mt-6 mb-2;
-}
-
-.prose strong {
-  @apply font-medium;
-}
-
-.prose ul {
-  @apply list-disc pl-6;
-}
-
-.prose ol {
-  @apply list-decimal pl-6;
-}
-
-.prose > :first-child {
-  /* Override removing top margin, causing layout shift */
-  margin-top: 1.25em !important;
-  margin-bottom: 1.25em !important;
-}
-
+.prose pre code { padding: 0; line-height: 1.5; }
+.prose code span { font-weight: 500; }
 
 /* Remove Safari input shadow on mobile */
 input[type='text'],
@@ -1112,8 +1037,7 @@ html::before {
 .dark .blog-tags button:not(.is-active):hover { color: var(--sa-blue); }
 
 .article-hero::after,
-.article-float::after,
-.article-figure::after {
+.article-figure__frame::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1320,7 +1244,7 @@ html::before {
 
 .article-prose { max-width: none; margin: 0; font-size: clamp(1.03rem, 1.45vw, 1.13rem); line-height: 1.82; }
 .article-prose::after { content: ''; display: block; clear: both; }
-.article-prose > :first-child { margin-top: 0 !important; }
+.article-prose > :first-child { margin-top: 0 !important; margin-bottom: 1.25em !important; }
 .article-prose p { color: color-mix(in srgb, var(--text) 88%, transparent); }
 .dark .article-prose p { color: color-mix(in srgb, var(--text) 91%, transparent); }
 .article-prose strong { font-weight: 650; }
@@ -1419,8 +1343,8 @@ html::before {
 }
 
 .article-heading { position: relative; scroll-margin-top: 42px; }
-.article-heading--2 { margin-top: 2.2em !important; font-size: clamp(1.65rem, 3vw, 2.15rem) !important; }
-.article-heading--3 { margin-top: 1.9em !important; font-size: clamp(1.25rem, 2vw, 1.5rem) !important; }
+.article-prose .article-heading--2 { margin-top: 2.2em; font-size: clamp(1.65rem, 3vw, 2.15rem); }
+.article-prose .article-heading--3 { margin-top: 1.9em; font-size: clamp(1.25rem, 2vw, 1.5rem); }
 .article-heading-link { position: absolute; right: calc(100% + 9px); color: var(--accent) !important; opacity: 0; text-decoration: none; font-weight: 400; }
 .article-heading:hover .article-heading-link,
 .article-heading-link:focus { opacity: 1; }
@@ -1451,7 +1375,21 @@ html::before {
 .article-toc li { margin: 8px 0; line-height: 1.35; }
 .article-toc li.is-nested { padding-left: 10px; }
 .article-toc a { color: inherit; text-decoration: none; }
-.article-toc a:hover { color: var(--accent); }
+.article-toc li { position: relative; }
+.article-toc a:hover,
+.article-toc a[aria-current] { color: var(--accent); }
+/* A short ink tick on the TOC's rule marks the section being read. */
+.article-toc a[aria-current]::before {
+  content: '';
+  position: absolute;
+  top: .45em;
+  left: -18px;
+  width: 11px;
+  height: 5px;
+  background: currentColor;
+  -webkit-mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
+  mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
+}
 
 .article-figure,
 .article-float {
@@ -1462,9 +1400,46 @@ html::before {
 
 .article-figure img,
 .article-float img { display: block; width: 100%; height: auto; margin: 0; }
+.article-figure__frame { position: relative; display: block; }
+
+/* Captions are boxed labels tucked over the frame's lower-left corner, like the
+   panel labels on the home page. Rounded floats keep a plain caption underneath. */
 .article-figure figcaption,
-.article-float figcaption { margin-top: 8px; color: color-mix(in srgb, var(--text) 60%, transparent); font: 500 .76rem/1.45 var(--font-reading); text-align: left; }
-.article-figure::after { bottom: 29px; }
+.article-float figcaption {
+  position: relative;
+  z-index: 3;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: -14px 0 0 12px;
+  padding: 5px 10px 6px;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+  background: var(--background);
+  font: 500 .76rem/1.45 var(--font-reading);
+  text-align: left;
+}
+
+.article-figure figcaption::after,
+.article-float figcaption::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  color: var(--text);
+  background: currentColor;
+  pointer-events: none;
+  -webkit-mask-image: var(--tag-rule-h), var(--tag-rule-h), var(--tag-rule-v), var(--tag-rule-v);
+  mask-image: var(--tag-rule-h), var(--tag-rule-h), var(--tag-rule-v), var(--tag-rule-v);
+  -webkit-mask-position: top center, bottom center, left center, right center;
+  mask-position: top center, bottom center, left center, right center;
+  -webkit-mask-size: 100% 4px, 100% 4px, 4px 100%, 4px 100%;
+  mask-size: 100% 4px, 100% 4px, 4px 100%, 4px 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.article-float--circle figcaption,
+.article-float--soft figcaption { max-width: none; margin: 8px 0 0; padding: 0; color: color-mix(in srgb, var(--text) 60%, transparent); background: none; }
+.article-float--circle figcaption::after,
+.article-float--soft figcaption::after { display: none; }
 
 .article-float {
   width: min(43%, 320px);
@@ -1477,10 +1452,10 @@ html::before {
 .article-float--right { float: right; margin-left: 24px; shape-outside: inset(0 round 2px); }
 .article-float--circle { shape-outside: circle(50%); }
 .article-float--circle img { aspect-ratio: 1; border-radius: 50%; }
-.article-float--circle::after { display: none; }
+.article-float--circle .article-figure__frame::after { display: none; }
 .article-float--soft { shape-outside: inset(0 round 18% 4% 18% 4%); }
 .article-float--soft img { border-radius: 18% 4% 18% 4%; }
-.article-float--soft::after { display: none; }
+.article-float--soft .article-figure__frame::after { display: none; }
 
 .article-callout {
   --sa-callout-padding: 20px 22px 16px;
@@ -1516,6 +1491,18 @@ html::before {
 
 .article-prose [data-footnote-ref] { padding-inline: .12em; font-size: .78em; font-weight: 650; text-decoration: none; }
 .article-prose .footnotes { position: relative; margin-top: 3.2rem; padding-top: 1.4rem; font-size: .88rem; line-height: 1.6; }
+.article-prose .footnotes::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(220px, 40%);
+  height: 5px;
+  background: var(--text);
+  opacity: .35;
+  -webkit-mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
+  mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
+}
 /* GFM gives the section a visually hidden "Footnotes" heading; show it as a label,
    in the same voice as the callout labels. */
 .article-prose .footnotes > h2 { position: static; width: auto; height: auto; margin: 0 0 .6rem; overflow: visible; clip: auto; white-space: normal; color: var(--text); font: 650 .74rem/1 var(--font-reading); letter-spacing: .06em; text-transform: uppercase; }
@@ -1529,7 +1516,31 @@ html::before {
 .article-table-wrap table { display: table; width: 100%; max-width: none; border-collapse: collapse; white-space: normal; font-size: .9rem; }
 .article-table-wrap th,
 .article-table-wrap td { padding: 10px 12px; border-bottom: 1px solid color-mix(in srgb, var(--text) 24%, transparent); text-align: left; }
-.article-table-wrap th { background: color-mix(in srgb, var(--sa-blue) 13%, transparent); font-weight: 650; }
+.article-table-wrap th { position: relative; border-bottom: 0; background: color-mix(in srgb, var(--sa-blue) 13%, transparent); font-weight: 650; }
+.article-table-wrap table { font-variant-numeric: tabular-nums; }
+.article-table-wrap th::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 5px;
+  background: var(--text);
+  pointer-events: none;
+  -webkit-mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
+  mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
+}
+
+/* Long-form text reads in Geist. The default "handwriting everywhere" mode keeps the
+   handwriting on headings, the TOC and labels but not on paragraphs; a reader who
+   explicitly picks it with the Aa toggle gets it here too (app/layout.tsx). */
+.font-handwritten:not([data-font-preference='full']) .article-prose {
+  --font-reading: var(--sa-font-reading);
+  font-synthesis: auto;
+  font-variant-ligatures: normal;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
 
 .article-pagination { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; margin-top: 64px; padding-top: 34px; }
 .article-pagination::before { top: 0; }
