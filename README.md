@@ -10,7 +10,7 @@ If you use this as a starting point, I would recommend changing the visual langu
 
 - Next.js App Router
 - React and TypeScript
-- MDX for blog posts
+- Markdown and MDX blog posts, with GFM, KaTeX math and build-time Shiki highlighting
 - CSS-first styling with custom comic-panel and sketch effects
 - RSS feed, sitemap, robots file, and article metadata
 - Optional lightweight blog engagement API through `NEXT_PUBLIC_LIKES_API_URL`
@@ -21,7 +21,7 @@ If you use this as a starting point, I would recommend changing the visual langu
 app/
   about/
   blog/
-    posts/          MDX blog posts
+    posts/          Markdown (.md) and MDX (.mdx) blog posts
     [slug]/         individual blog pages
   projects/
   publications/
@@ -119,20 +119,24 @@ npm run start
 
 ## Writing blog posts
 
-Blog posts live in `app/blog/posts` as `.mdx` files. Each post uses frontmatter for metadata:
+Blog posts live in `app/blog/posts`. The file name is the URL slug. Write plain Markdown in `.md` files; use `.mdx` only when a post needs a component such as `<Callout>` or `<FloatImage>`. `template.md` and `template.mdx` show every supported element and are never published.
 
-```mdx
+```md
 ---
 title: My Post Title
 publishedAt: 2026-01-01
+updatedAt: 2026-02-01      # optional
 summary: A short description of the post.
 image: /projects/example.jpg
 imagePosition: center center
 tags: robotics, design
+draft: true                # optional; visible under `npm run dev` only
 ---
 
 Post content goes here.
 ```
+
+Both formats support GitHub-flavored Markdown (tables, footnotes, task lists, strikethrough), LaTeX math between `$...$` and `$$...$$` (escape currency as `\$5`), and fenced code highlighted at build time. KaTeX's stylesheet is copied into `public/katex` before `dev` and `build`, and is loaded only on posts that contain math.
 
 The site automatically reads the post metadata for the blog index, individual article pages, RSS feed, sitemap, and structured article data.
 

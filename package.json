@@ -5,15 +5,18 @@
     "packages/*"
   ],
   "scripts": {
+    "predev": "node scripts/copy-katex.mjs",
     "dev": "npm run build:ui && next dev",
     "build:ui": "npm run build --workspace @senthur/sa-ui",
     "test:ui": "npm test --workspace @senthur/sa-ui",
+    "prebuild": "node scripts/copy-katex.mjs",
     "build": "npm run build:ui && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "stats:parity": "esbuild scripts/stats-parity.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/stats-parity.mjs --log-level=error && node node_modules/.cache/stats-parity.mjs"
   },
   "dependencies": {
+    "@shikijs/rehype": "^4.5.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "20.11.17",
     "@types/react": "18.2.55",
@@ -22,10 +25,12 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "geist": "1.2.2",
+    "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.31.0",
+    "mdast-util-to-string": "^4.0.0",
     "next": "canary",
-    "next-mdx-remote": "^4.4.1",
+    "next-mdx-remote": "^6.0.0",
     "next-themes": "^0.4.6",
     "postcss": "^8.4.35",
     "radix-ui": "^1.6.7",
@@ -33,9 +38,17 @@
     "react-day-picker": "^10.0.1",
     "react-dom": "18.2.0",
     "recharts": "^3.8.0",
-    "sugar-high": "^0.6.0",
+    "rehype-katex": "^7.0.1",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
+    "shiki": "^4.5.0",
     "tailwind-merge": "^3.2.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "5.3.3"
+    "typescript": "5.3.3",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.1.0"
   }
 }

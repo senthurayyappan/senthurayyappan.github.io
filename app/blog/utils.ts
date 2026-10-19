@@ -1,11 +1,20 @@
 import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
+import GithubSlugger from 'github-slugger'
+import { toString } from 'mdast-util-to-string'
+import remarkMdx from 'remark-mdx'
+import remarkParse from 'remark-parse'
+import { unified } from 'unified'
+import { visit } from 'unist-util-visit'
+import { remarkPlugins, type PostFormat } from './markdown'
 
 export type Metadata = {
   title: string
   publishedAt: string
+  updatedAt?: string
   summary: string
+  draft?: boolean
   className?: string
   image?: string
   imagePosition?: string
@@ -17,6 +26,9 @@ export type BlogPost = {
   metadata: Metadata
   slug: string
   content: string
+  format: PostFormat
+  tableOfContents: TableOfContentsItem[]
+  hasMath: boolean
 }
 
 export type TableOfContentsItem = {
@@ -51,58 +63,91 @@ function parseFrontmatter(fileContent: string) {
     metadata: {
       title: asString(data.title) ?? '',
       publishedAt: asString(data.publishedAt) ?? '',
+      updatedAt: asString(data.updatedAt),
       summary: asString(data.summary) ?? '',
+      draft: data.draft === true,
       className: asString(data.className),
       image: asString(data.image),
       imagePosition: asString(data.imagePosition),
       tags: asTags(data.tags),
-      readingTime: calculateReadingTime(body),
-    },
+    } as Metadata,
     content: body,
   }
 }
 
-function getMDXFiles(dir: string) {
+const POST_EXTENSIONS = new Set(['.md', '.mdx'])
+
+function getPostFiles(dir: string) {
   return fs
     .readdirSync(dir)
-    .filter((file) => path.extname(file) === '.mdx' && file !== 'template.mdx')
+    .filter((file) => POST_EXTENSIONS.has(path.extname(file)) && !file.startsWith('template.'))
 }
 
-function readMDXFile(filePath: string) {
-  return parseFrontmatter(fs.readFileSync(filePath, 'utf-8'))
-}
-
-function getMDXData(dir: string): BlogPost[] {
-  return getMDXFiles(dir).map((file) => {
-    const { metadata, content } = readMDXFile(path.join(dir, file))
+function getPostData(dir: string): BlogPost[] {
+  const posts = getPostFiles(dir).map((file) => {
+    const { metadata, content } = parseFrontmatter(fs.readFileSync(path.join(dir, file), 'utf-8'))
+    const format: PostFormat = path.extname(file) === '.md' ? 'md' : 'mdx'
+    const { tableOfContents, hasMath, proseText } = getPostOutline(content, format)
+    metadata.readingTime = calculateReadingTime(proseText)
     return {
       metadata,
       slug: path.basename(file, path.extname(file)),
       content,
+      format,
+      tableOfContents,
+      hasMath,
     }
   })
+
+  const slugs = new Set<string>()
+  for (const post of posts) {
+    if (slugs.has(post.slug)) {
+      throw new Error(`Two blog posts share the slug "${post.slug}" (.md and .mdx). Rename one.`)
+    }
+    slugs.add(post.slug)
+  }
+  return posts
 }
 
+// Drafts render under `next dev` so they can be previewed, and are left out of the
+// static export -- and therefore out of the index, RSS feed and sitemap.
 export function getBlogPosts() {
-  return getMDXData(path.join(process.cwd(), 'app', 'blog', 'posts'))
+  const posts = getPostData(path.join(process.cwd(), 'app', 'blog', 'posts'))
+  return process.env.NODE_ENV === 'production' ? posts.filter((post) => !post.metadata.draft) : posts
 }
 
-export function slugifyHeading(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/&/g, '-and-')
-    .replace(/[^\w\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
+export type PostOutline = {
+  tableOfContents: TableOfContentsItem[]
+  hasMath: boolean
+  proseText: string
 }
 
-export function getTableOfContents(content: string): TableOfContentsItem[] {
-  return Array.from(content.matchAll(/^(##|###)\s+(.+)$/gm)).map((match) => ({
-    depth: match[1].length as 2 | 3,
-    title: match[2].replace(/[`*_]/g, '').trim(),
-    slug: slugifyHeading(match[2].replace(/[`*_]/g, '').trim()),
-  }))
+// Parses the post with the same remark plugins the renderer uses. Heading slugs are
+// produced the way rehype-slug produces them -- one github-slugger per document,
+// walking every heading in order -- so TOC links match the rendered ids, including
+// duplicate headings and headings that contain code, emphasis or links.
+export function getPostOutline(content: string, format: PostFormat): PostOutline {
+  const processor = unified().use(remarkParse)
+  if (format === 'mdx') processor.use(remarkMdx)
+  processor.use(remarkPlugins)
+  const tree = processor.runSync(processor.parse(content))
+
+  const slugger = new GithubSlugger()
+  const tableOfContents: TableOfContentsItem[] = []
+  let hasMath = false
+  const prose: string[] = []
+
+  visit(tree, (node: any) => {
+    if (node.type === 'heading') {
+      const title = toString(node, { includeImageAlt: false, includeHtml: false }).trim()
+      const slug = slugger.slug(title)
+      if (node.depth === 2 || node.depth === 3) tableOfContents.push({ depth: node.depth, title, slug })
+    }
+    if (node.type === 'math' || node.type === 'inlineMath') hasMath = true
+    if (node.type === 'text') prose.push(node.value)
+  })
+
+  return { tableOfContents, hasMath, proseText: prose.join(' ') }
 }
 
 export function formatDate(date: string, includeRelative = false) {
@@ -143,7 +188,6 @@ export function formatDate(date: string, includeRelative = false) {
 
 export function calculateReadingTime(content: string): number {
   const wordsPerMinute = 200
-  const words = content.trim().split(/\s+/).length
-  const minutes = Math.ceil(words / wordsPerMinute)
-  return minutes
+  const words = content.trim().split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.ceil(words / wordsPerMinute))
 }

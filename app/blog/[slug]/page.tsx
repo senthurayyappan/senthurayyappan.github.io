@@ -5,7 +5,7 @@ import { CustomMDX } from '@/components/mdx'
 import { ReadingProgress } from '@/components/ReadingProgress'
 import { SketchArrow } from '@/components/SketchArrow'
 import { ArticleLikeButton } from '@/components/ArticleLikeButton'
-import { formatDate, getBlogPosts, getTableOfContents } from 'app/blog/utils'
+import { formatDate, getBlogPosts } from 'app/blog/utils'
 import { baseUrl } from 'app/sitemap'
 
 export async function generateStaticParams() {
@@ -16,7 +16,7 @@ export function generateMetadata({ params }) {
   const post = getBlogPosts().find((candidate) => candidate.slug === params.slug)
   if (!post) return
 
-  const { title, publishedAt, summary, image, tags } = post.metadata
+  const { title, publishedAt, updatedAt, summary, image, tags } = post.metadata
   const ogImage = image ? `${baseUrl}${image}` : `${baseUrl}/default.png`
 
   return {
@@ -28,6 +28,7 @@ export function generateMetadata({ params }) {
       description: summary,
       type: 'article',
       publishedTime: publishedAt,
+      ...(updatedAt && { modifiedTime: updatedAt }),
       url: `${baseUrl}/blog/${post.slug}`,
       tags,
       images: [{ url: ogImage }],
@@ -44,13 +45,17 @@ export default function Blog({ params }) {
   const post = posts[postIndex]
   if (!post) notFound()
 
-  const tableOfContents = getTableOfContents(post.content)
+  const { tableOfContents } = post
   const newerPost = postIndex > 0 ? posts[postIndex - 1] : null
   const olderPost = postIndex < posts.length - 1 ? posts[postIndex + 1] : null
 
   return (
     <article className="article-page">
       <ReadingProgress />
+      {/* Copied from node_modules/katex by scripts/copy-katex.mjs. Linked per post,
+          because next.config.js merges every imported stylesheet into one chunk that
+          all pages load. */}
+      {post.hasMath && <link rel="stylesheet" href="/katex/katex.min.css" />}
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -60,7 +65,7 @@ export default function Blog({ params }) {
             '@type': 'BlogPosting',
             headline: post.metadata.title,
             datePublished: post.metadata.publishedAt,
-            dateModified: post.metadata.publishedAt,
+            dateModified: post.metadata.updatedAt || post.metadata.publishedAt,
             description: post.metadata.summary,
             keywords: post.metadata.tags?.join(', '),
             image: post.metadata.image ? `${baseUrl}${post.metadata.image}` : `${baseUrl}/default.png`,
@@ -79,6 +84,12 @@ export default function Blog({ params }) {
           </div>
           <div className="article-meta-timing">
             <time dateTime={post.metadata.publishedAt}>{formatDate(post.metadata.publishedAt)}</time>
+            {post.metadata.updatedAt && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Updated <time dateTime={post.metadata.updatedAt}>{formatDate(post.metadata.updatedAt)}</time></span>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span>{post.metadata.readingTime} min read</span>
           </div>
@@ -100,7 +111,7 @@ export default function Blog({ params }) {
 
       <div className="article-layout">
         <div className="prose article-prose" data-article-body>
-          <CustomMDX source={post.content} />
+          <CustomMDX source={post.content} format={post.format} />
         </div>
 
         {tableOfContents.length > 0 && (

@@ -12,7 +12,7 @@ export default async function sitemap() {
 
   const posts = getBlogPosts().map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: post.metadata.publishedAt,
+    lastModified: post.metadata.updatedAt || post.metadata.publishedAt,
   }))
 
   return [...pages, ...posts]

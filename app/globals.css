@@ -76,16 +76,19 @@
   --dot-opacity: 0.01;
   --dot-color: var(--sa-black);
 
-  --sh-class: #4c97f8;
-  --sh-identifier: #d1d5db;
-  --sh-sign: #8996a3;
-  --sh-string: #5eead4;
-  --sh-keyword: #f47067;
-  --sh-comment: #9ca3af;
-  --sh-jsxliterals: #a5b4fc;
-  --sh-property: #f59e0b;
-  --sh-entity: #f59e0b;
-  --sh-background: var(--sa-black);
+  /* Code palette, read by Shiki's css-variables theme (app/blog/markdown.ts). Code
+     blocks stay dark in both themes; every colour clears 6:1 on --sa-black. */
+  --shiki-background: var(--sa-black);
+  --shiki-foreground: #d1d5db;
+  --shiki-token-keyword: #f47067;
+  --shiki-token-constant: #4c97f8;
+  --shiki-token-string: #5eead4;
+  --shiki-token-string-expression: #5eead4;
+  --shiki-token-comment: #9ca3af;
+  --shiki-token-function: #f59e0b;
+  --shiki-token-parameter: #d1d5db;
+  --shiki-token-punctuation: #8996a3;
+  --shiki-token-link: #a5b4fc;
 
   --muted: var(--sa-blue);
 }
@@ -437,10 +440,6 @@
 .recommendation-link:nth-of-type(3) .recommendation-icon { transform: rotate(1deg); }
 .recommendation-icon-echo { opacity: .38; }
 
-.accent {
-  color: var(--accent);
-}
-
 .prose .anchor {
   @apply absolute invisible no-underline;
 
@@ -498,7 +497,7 @@
 
 .prose pre {
   @apply overflow-x-auto border border-neutral-800 py-4 px-3 text-sm rounded-md;
-  background-color: var(--sh-background);
+  background-color: var(--shiki-background);
   position: relative;
   border: 0;
 }
@@ -597,14 +596,6 @@
   margin-bottom: 1.25em !important;
 }
 
-pre::-webkit-scrollbar {
-  display: none;
-}
-
-pre {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
 
 /* Remove Safari input shadow on mobile */
 input[type='text'],
@@ -1505,7 +1496,32 @@ html::before {
 .article-code-wrap pre { margin: 0; padding-top: 2.3rem; border-radius: 0; }
 .article-code-label { position: absolute; top: 8px; right: 12px; z-index: 2; color: var(--sa-white); font: 600 .68rem/1 var(--font-reading); letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
 .article-code-wrap pre::after { color: var(--sa-white); }
-.article-prose :not(pre) > code { color: var(--text); background: color-mix(in srgb, var(--sa-yellow) 24%, transparent); }
+.article-prose :not(pre) > code { padding: .1em .35em; color: var(--text); background: color-mix(in srgb, var(--sa-yellow) 24%, transparent); font: 500 .86em/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: normal; word-spacing: normal; }
+.article-heading :not(pre) > code { font-size: .72em; vertical-align: .08em; }
+
+/* Code that overflows scrolls sideways; a thin visible bar says there is more. */
+.article-code-wrap pre { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--sa-white) 30%, transparent) transparent; }
+.article-code-wrap pre::-webkit-scrollbar { height: 6px; }
+.article-code-wrap pre::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--sa-white) 30%, transparent); }
+.article-code-wrap pre code { display: block; width: max-content; min-width: 100%; }
+
+/* KaTeX: long display equations scroll rather than push the column wider. */
+.article-prose .katex { font-size: 1.06em; letter-spacing: normal; word-spacing: normal; }
+.article-prose .katex-display { margin: 1.6rem 0; padding: .35rem 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+
+.article-prose :not(figure) > img { display: inline-block; max-width: 100%; vertical-align: middle; }
+
+.article-prose .contains-task-list { padding-left: .25em; list-style: none; }
+.article-prose .task-list-item input { margin: 0 .55em 0 0; vertical-align: -.1em; accent-color: var(--sa-blue); }
+
+.article-prose [data-footnote-ref] { padding-inline: .12em; font-size: .78em; font-weight: 650; text-decoration: none; }
+.article-prose .footnotes { position: relative; margin-top: 3.2rem; padding-top: 1.4rem; font-size: .88rem; line-height: 1.6; }
+/* GFM gives the section a visually hidden "Footnotes" heading; show it as a label,
+   in the same voice as the callout labels. */
+.article-prose .footnotes > h2 { position: static; width: auto; height: auto; margin: 0 0 .6rem; overflow: visible; clip: auto; white-space: normal; color: var(--text); font: 650 .74rem/1 var(--font-reading); letter-spacing: .06em; text-transform: uppercase; }
+.article-prose .footnotes li { scroll-margin-top: 42px; }
+.article-prose .footnotes p { margin: .3em 0; }
+.article-prose [data-footnote-backref] { margin-left: .3em; font-family: var(--font-geist-sans), sans-serif; text-decoration: none; }
 
 .article-prose blockquote { margin: 2rem 0; padding: .25rem 0 .25rem 1.4rem; color: color-mix(in srgb, var(--text) 72%, transparent); font-size: 1.08em; font-style: italic; }
 .article-prose blockquote p { color: inherit; }

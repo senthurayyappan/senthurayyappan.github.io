@@ -1,12 +1,16 @@
 import Link from 'next/link'
 import Image, { type ImageProps } from 'next/image'
 import { MDXRemote } from 'next-mdx-remote/rsc'
-import { highlight } from 'sugar-high'
 import React from 'react'
-import { slugifyHeading } from '@/app/blog/utils'
+import { mdxOptions, type PostFormat } from '@/app/blog/markdown'
 
 function CustomLink(props) {
   const href = props.href || ''
+
+  // Footnote markers and their back-links are tiny; the hover sketch would swamp them.
+  if ('data-footnote-ref' in props || 'data-footnote-backref' in props) {
+    return <a {...props} />
+  }
 
   if (href.startsWith('/')) {
     return <Link href={href} className="sa-link sa-mark" data-sa-mark="underline" data-sa-trigger="interaction" {...props}>{props.children}</Link>
@@ -39,6 +43,21 @@ type FloatImageProps = ArticleImageProps & {
   shape?: 'box' | 'circle' | 'soft'
 }
 
+// Markdown `![alt](src "caption")`. An image alone on its line becomes a figure (see
+// remarkStandaloneImages); one inside a sentence stays inline. Markdown carries no
+// intrinsic size, so this is a plain <img> rather than next/image.
+function MarkdownImage({ 'data-figure': figure, title, alt, ...props }: React.ImgHTMLAttributes<HTMLImageElement> & { 'data-figure'?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  const image = <img alt={alt ?? ''} loading="lazy" decoding="async" {...props} />
+  if (!figure) return image
+  return (
+    <figure className="article-figure">
+      {image}
+      {(title || alt) && <figcaption>{title || alt}</figcaption>}
+    </figure>
+  )
+}
+
 function FloatImage({
   side = 'right',
   shape = 'soft',
@@ -65,22 +84,12 @@ function Callout({ title = 'Field note', tone = 'yellow', children }) {
   )
 }
 
-function Code({ children, ...props }) {
-  const raw = String(children ?? '')
-  return (
-    <code
-      className="px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-sm font-mono"
-      dangerouslySetInnerHTML={{ __html: highlight(raw) }}
-      {...props}
-    />
-  )
-}
-
-function Pre({ children, ...props }) {
+function Pre({ children, 'data-language': language, ...props }) {
+  const label = language && language !== 'text' ? language : 'code'
   return (
     <div className="article-code-wrap">
-      <div className="article-code-label" aria-hidden="true">code</div>
-      <pre {...props}>{children}</pre>
+      <div className="article-code-label" aria-hidden="true">{label}</div>
+      <pre data-language={language} {...props}>{children}</pre>
     </div>
   )
 }
@@ -89,13 +98,17 @@ function Blockquote({ children, ...props }) {
   return <blockquote className="sketch-rule-left" {...props}>{children}</blockquote>
 }
 
+// Ids come from rehype-slug, which reads the heading's text content. Deriving them
+// here from `children` turned any heading with code or emphasis into
+// "[object Object]" and broke its table-of-contents link.
 function createHeading(level) {
-  const Heading = ({ children }) => {
-    const slug = slugifyHeading(String(children))
+  const Heading = ({ id, className, children, ...props }) => {
+    // The GFM footnote section brings its own visually hidden heading; leave it alone.
+    if (!id || className) return React.createElement(`h${level}`, { id, className, ...props }, children)
     return React.createElement(
       `h${level}`,
-      { id: slug, className: `article-heading article-heading--${level}` },
-      React.createElement('a', { href: `#${slug}`, className: 'article-heading-link', 'aria-label': `Link to ${children}` }, '#'),
+      { id, className: `article-heading article-heading--${level}`, ...props },
+      React.createElement('a', { href: `#${id}`, className: 'article-heading-link', 'aria-label': 'Link to this section' }, '#'),
       children,
     )
   }
@@ -111,12 +124,12 @@ const components = {
   h4: createHeading(4),
   h5: createHeading(5),
   h6: createHeading(6),
+  img: MarkdownImage,
   Image: ArticleImage,
   Figure: ArticleImage,
   FloatImage,
   Callout,
   a: CustomLink,
-  code: Code,
   pre: Pre,
   blockquote: Blockquote,
   ul: (props) => <ul {...props} />,
@@ -127,6 +140,14 @@ const components = {
   hr: () => <hr className="sa-rule" data-sa-axis="horizontal" />,
 }
 
-export function CustomMDX(props) {
-  return <MDXRemote {...props} components={components} />
+export function CustomMDX({ source, format }: { source: string; format: PostFormat }) {
+  return (
+    <MDXRemote
+      source={source}
+      components={components}
+      // blockJS would strip attribute expressions such as width={1200}. Posts are
+      // first-party; next-mdx-remote still removes dangerous calls (eval, require, ...).
+      options={{ blockJS: false, mdxOptions: mdxOptions(format) }}
+    />
+  )
 }
