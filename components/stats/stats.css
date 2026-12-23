@@ -256,13 +256,13 @@
    and the blog's tag filters, so they get the same extruded frame and the same
    hand-drawn edge. The row is a grid because seven equal columns beat wrapping.
 
-   .sa-control offsets itself by its own rest depth (margin: 2px 0 0 2px) and grows
+   .sa-control offsets itself by its own rest depth (margin: 5px 0 0 5px) and grows
    that depth on hover, which is what makes the face lift. It ships `inline-flex`, so
    it needs `flex` here to fill its grid cell. */
 .stats-presets {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: .35rem;
+  gap: .4rem .5rem;
   margin-top: .45rem;
 }
 

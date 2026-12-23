@@ -45,7 +45,6 @@ export function BlogExplorer({ posts }: { posts: BlogIndexPost[] }) {
           {tags.map((tag) => (
             <Button
               key={tag}
-              cellClassName="blog-tag-cell"
               type="button"
               className={activeTag === tag ? 'is-active' : ''}
               aria-pressed={activeTag === tag}
@@ -91,7 +90,7 @@ export function BlogExplorer({ posts }: { posts: BlogIndexPost[] }) {
       ) : (
         <div className="blog-empty">
           <p>No posts match that search yet.</p>
-          <Button cellClassName="blog-tag-cell" type="button" onClick={() => { setQuery(''); setActiveTag('All') }}>Clear filters</Button>
+          <Button type="button" onClick={() => { setQuery(''); setActiveTag('All') }}>Clear filters</Button>
         </div>
       )}
     </>

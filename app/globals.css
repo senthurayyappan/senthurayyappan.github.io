@@ -349,6 +349,14 @@
   .mobile-masthead { display: grid; }
 }
 
+/* Every sa-ui button on the site. Deep enough for the colours to show: the outline
+   alone fills the default 2px. */
+.sa-control {
+  --sa-side-color: var(--sa-side);
+  --sa-depth-rest: 5px;
+  --sa-depth-hover: 8px;
+}
+
 .comic-menu-button {
   width: 40px;
   height: 40px;
@@ -1066,13 +1074,6 @@ html::before {
 }
 
 .blog-tags { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 12px; }
-/* Deep enough for the colours: the outline alone fills the default 2px. */
-.blog-tag-cell {
-  --sa-side-color: var(--sa-side);
-  --sa-depth-rest: 5px;
-  --sa-depth-hover: 8px;
-}
-
 .blog-tags button,
 .blog-empty button {
   border: 0;
