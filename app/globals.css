@@ -903,13 +903,19 @@ html::before {
   box-shadow: 0 0 8px 2px var(--accent, 0.1);
 }
 
-.panel-button {
-  @apply border-4 border-transparent;
+/* Shaped to the photo, so that nobody in it is cropped: all of it on a phone, and only
+   the trees and grass trimmed on wider screens. */
+.group-photo { aspect-ratio: 8 / 5; align-self: start; }
+.group-photo .panel { min-height: 0; }
+@media (min-width: 768px) {
+  .group-photo { aspect-ratio: 2.1 / 1; }
 }
 
-.panel-button:hover {
-  border-color: transparent;
-}
+/* The label is white in both themes, so its hover circles stay red rather than turning
+   yellow with the dark accent. */
+.panel .panel-socials { display: flex; padding: 3px 6px 4px 8px; pointer-events: auto; }
+.panel-socials a { display: grid; place-items: center; width: 34px; height: 30px; --sa-mark-color: var(--sa-red); --sa-mark-padding: -1; }
+.panel-socials svg:not(.rough-annotation) { width: 17px; height: 17px; }
 
 @media screen and (min-height: 800px) {
   .comic {

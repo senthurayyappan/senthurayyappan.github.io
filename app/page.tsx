@@ -1,7 +1,6 @@
-import Image from 'next/image'
 import RecentUpdates from '@/components/RecentUpdates'
-import Link from 'next/link'
 import ComicPanel from '@/components/ComicPanel'
+import { GitHubIcon, InstagramIcon, LinkedInIcon } from '@/components/SocialIcons'
 
 export default function Page() {
   return (
@@ -53,24 +52,15 @@ export default function Page() {
 
         <ComicPanel imageSrc="/sa-articles.jpg" title='Blog' titlePosition='bottom-right' href="/blog" newTab={false}/>
         <ComicPanel
-             className="col-span-2 md:col-span-3 row-span-1"
+             className="group-photo col-span-2 md:col-span-3 row-span-1"
+             childrenClassName="!overflow-hidden"
              imageSrc="/sa-socials.jpg"
-             imagePosition="0% 32%"
-             title="THE END"
-             titlePosition="bottom-left"
+             imagePosition="50% 67%"
         >
-          <div className='speech' style={{ position: 'absolute', top: '5%', right: '1%' }}>
-            <div className="flex gap-2">
-              <Link href="https://github.com/senthurayyappan" target="_blank" className="rounded-full panel-button">
-                <Image src="/icons/github.png" alt="GitHub" width={32} height={32} />
-              </Link>
-              <Link href="https://www.linkedin.com/in/imsenthur/" target="_blank" className="rounded-full panel-button">
-                <Image src="/icons/linkedin.png" alt="LinkedIn" width={32} height={32} />
-              </Link>
-              <Link href="https://www.instagram.com/senthurayyappan/" target="_blank" className="rounded-full panel-button">
-                <Image src="/icons/instagram.png" alt="Instagram" width={32} height={32} />
-              </Link>
-            </div>
+          <div className="text bottom-left panel-socials">
+            <a className="sa-mark" data-sa-mark="circle" data-sa-trigger="interaction" href="https://github.com/senthurayyappan" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GitHubIcon /></a>
+            <a className="sa-mark" data-sa-mark="circle" data-sa-trigger="interaction" href="https://www.linkedin.com/in/imsenthur/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+            <a className="sa-mark" data-sa-mark="circle" data-sa-trigger="interaction" href="https://www.instagram.com/senthurayyappan/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><InstagramIcon /></a>
           </div>
         </ComicPanel>
       </div>
