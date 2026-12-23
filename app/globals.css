@@ -843,6 +843,41 @@ html::before {
   .panel-info:not(:focus-visible) { position: absolute; opacity: 0; pointer-events: none; }
 }
 
+/* For panels whose text always shows. It sits under the hit area, so it is part of the link. */
+.panel-captioned { display: flex; flex-direction: column; }
+.panel-art-frame { position: relative; flex: 1; min-height: 0; }
+.panel-caption {
+  position: relative;
+  flex: none;
+  padding: 7px 14px 9px;
+  color: var(--sa-black);
+  background: var(--sa-white);
+  font-family: var(--font-reading);
+  font-size: .94rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.panel-caption::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 5px;
+  background: var(--sa-black);
+  -webkit-mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
+  mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
+}
+
+.panel-caption p { margin: 0; }
+.publication-panel { min-height: 270px; }
+.publication-title { font-weight: 700; line-height: 1.25; text-wrap: pretty; }
+.publication-authors {
+  color: color-mix(in srgb, var(--sa-black) 72%, transparent);
+  font-size: .82rem;
+}
+
 .panel-link-hover {
   position: relative;
   overflow: hidden;
@@ -1030,9 +1065,12 @@ html::before {
   box-shadow: none;
 }
 
-.blog-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.blog-tags { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 12px; }
+/* Deep enough for the colours: the outline alone fills the default 2px. */
 .blog-tag-cell {
   --sa-side-color: var(--sa-side);
+  --sa-depth-rest: 5px;
+  --sa-depth-hover: 8px;
 }
 
 .blog-tags button,
@@ -1040,26 +1078,14 @@ html::before {
   border: 0;
   padding: 6px 11px;
   color: var(--text);
-  background: var(--background);
+  background: transparent;
   font: 500 .78rem/1.2 var(--font-reading);
   cursor: pointer;
-  transition: color var(--extrude-duration) var(--extrude-ease), background var(--extrude-duration) var(--extrude-ease), transform var(--extrude-duration) var(--extrude-ease);
-}
-
-.blog-tags button {
-  color: var(--text);
-  background: transparent;
   transition: color var(--extrude-duration) var(--extrude-ease), background var(--extrude-duration) var(--extrude-ease);
 }
-.blog-empty button { border: 1.5px solid var(--text); }
 
+.blog-tags button:hover,
 .blog-empty button:hover {
-  color: var(--sa-white);
-  background: var(--sa-blue);
-  transform: translateY(-1px);
-}
-
-.blog-tags button:hover {
   color: var(--sa-blue-on-surface);
   background: transparent;
 }
@@ -1102,7 +1128,8 @@ html::before {
 }
 
 .article-tags .sa-tag { --sa-tag-padding: 3px 7px; font-size: .7rem; font-weight: 600; }
-.blog-empty { padding: 54px 0; text-align: center; }
+.blog-empty { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 40px 0; text-align: center; }
+.blog-empty p { margin: 0; }
 
 .blog-panel-grid {
   display: grid;
@@ -1114,7 +1141,7 @@ html::before {
 
 .blog-post-panel { min-height: clamp(340px, 38vw, 430px); }
 
-.blog-panel-caption > p { margin: 0 0 9px; }
+.blog-post-panel .panel-caption > p { margin-bottom: 8px; }
 
 .blog-panel-details {
   position: relative;
@@ -1122,7 +1149,7 @@ html::before {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 10px;
+  padding-top: 9px;
 }
 
 .blog-panel-details::before {
@@ -1181,7 +1208,7 @@ html::before {
 .engagement-eye-icon { width: 1.35rem; height: 1.35rem; color: var(--sa-red); }
 .blog-panel-image-tags {
   position: absolute;
-  bottom: 10px;
+  bottom: calc(100% + 6px);
   left: 10px;
   display: inline-flex;
   min-height: 18px;

@@ -16,9 +16,9 @@ interface ComicPanelProps {
   /** Optional: Position for the corner caption */
   titlePosition?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   /** Optional: Shown in a speech bubble on hover, focus or tap. Needs a title to point at */
-  description?: React.ReactNode;
-  /** Plain-text description for screen readers. Needed when `description` is not a string */
-  descriptionText?: string;
+  description?: string;
+  /** Optional: Always shown, in a strip under the artwork. Replaces `children` */
+  caption?: React.ReactNode;
   /** Content to render inside the panel (e.g., speech bubbles) */
   children?: React.ReactNode;
   /** Additional CSS classes for grid layout or custom styling */
@@ -39,7 +39,7 @@ const ComicPanel: React.FC<ComicPanelProps> = ({
   title,
   titlePosition = 'top-left', // Default title position
   description,
-  descriptionText = typeof description === 'string' ? description : undefined,
+  caption,
   children,
   className = '',
   childrenClassName = '',
@@ -51,25 +51,28 @@ const ComicPanel: React.FC<ComicPanelProps> = ({
   const panelRef = useRef<HTMLDivElement>(null);
   const { open, setOpen, handlers } = usePanelBubble(Boolean(title && description));
 
+  const art = imageSrc && (
+    <Image
+      src={imageSrc}
+      alt=""
+      fill
+      className="panel-art pointer-events-none"
+      style={{ objectPosition: imagePosition }}
+      priority={priority}
+      sizes="(max-width: 767px) 92vw, (max-width: 1200px) 50vw, 720px"
+    />
+  );
+
   return (
     <Panel
       ref={panelRef}
       className={`${className} comic-cell relative`}
-      surfaceClassName={`panel ${href ? 'panel-link-hover' : ''} h-full w-full`}
+      surfaceClassName={`panel ${href ? 'panel-link-hover' : ''} ${caption ? 'panel-captioned' : ''} h-full w-full`}
       interactive={Boolean(href)}
       {...handlers}
     >
-        {imageSrc && (
-          <Image
-            src={imageSrc}
-            alt=""
-            fill
-            className="panel-art pointer-events-none"
-            style={{ objectPosition: imagePosition }}
-            priority={priority}
-            sizes="(max-width: 767px) 92vw, (max-width: 1200px) 50vw, 720px"
-          />
-        )}
+        {/* A caption takes room from the artwork instead of covering it. */}
+        {caption ? <div className="panel-art-frame">{art}</div> : art}
 
         {title && (description ? (
           <PanelBubble
@@ -86,12 +89,16 @@ const ComicPanel: React.FC<ComicPanelProps> = ({
         ))}
 
         {/* The bubble only exists while it is open, so the page keeps its text here. */}
-        {descriptionText && <span id={descriptionId} className="sr-only">{descriptionText}</span>}
+        {description && <span id={descriptionId} className="sr-only">{description}</span>}
+
+        {caption && <div id={description ? undefined : descriptionId} className="panel-caption">{caption}</div>}
 
         {/* Children Wrapper */}
-        <div className={`relative z-0 ${childrenClassName} h-full overflow-auto`}>
-          {children}
-        </div>
+        {!caption && (
+          <div className={`relative z-0 ${childrenClassName} h-full overflow-auto`}>
+            {children}
+          </div>
+        )}
 
         {/* Keep one hit area above every decorative layer so titles, captions,
             and artwork all behave as the same link. */}
@@ -102,7 +109,7 @@ const ComicPanel: React.FC<ComicPanelProps> = ({
             data-sketch="off"
             {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             aria-label={title || 'Panel link'}
-            aria-describedby={descriptionText ? descriptionId : undefined}
+            aria-describedby={description || caption ? descriptionId : undefined}
           />
         )}
     </Panel>

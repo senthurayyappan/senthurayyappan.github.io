@@ -66,7 +66,7 @@ test('portfolio polish CSS keeps the required visual contracts', async () => {
   assert.doesNotMatch(globals, /\.comic-menu-button\s*\{[^}]*box-shadow/s)
   assert.match(globals, /\.article-engagement\s*\{[^}]*width:\s*100%/s)
   assert.match(globals, /\.blog-panel-details\s*\{[^}]*justify-content:\s*space-between/s)
-  assert.match(globals, /\.blog-panel-image-tags\s*\{[^}]*position:\s*absolute[^}]*bottom:\s*10px/s)
+  assert.match(globals, /\.blog-panel-image-tags\s*\{[^}]*position:\s*absolute[^}]*bottom:\s*calc\(100% \+ 6px\)/s)
   assert.match(globals, /@media \(max-width: 767px\)[\s\S]*?\.blog-panel-dateline\s*\{\s*white-space:\s*normal/)
   assert.match(
     globals,
@@ -74,7 +74,7 @@ test('portfolio polish CSS keeps the required visual contracts', async () => {
   )
 })
 
-test('blog cards show the title and tags, and leave the summary to the bubble', async () => {
+test('blog cards always show their tags, summary and details, without a bubble', async () => {
   const markup = await renderComponent('../components/BlogExplorer.tsx', 'BlogExplorer', {
     posts: [{
       slug: 'ballbot-always-wins',
@@ -91,8 +91,16 @@ test('blog cards show the title and tags, and leave the summary to the bubble', 
   })
 
   assert.match(markup, /The Ballbot Always Wins.*blog-panel-image-tags/s)
-  assert.match(markup, /<span id="([^"]+)" class="sr-only">Origin story<\/span>.*aria-describedby="\1"/s)
-  assert.doesNotMatch(markup, /blog-panel-details|panel-bubble/)
+  assert.match(markup, /<div id="([^"]+)" class="panel-caption">.*Origin story.*blog-panel-details.*aria-describedby="\1"/s)
+  assert.doesNotMatch(markup, /panel-info|sr-only">Origin/)
+})
+
+test('publications list every paper with its authors in view', async () => {
+  const markup = await renderComponent('../app/publications/page.tsx', 'default', {})
+
+  assert.equal(markup.match(/class="panel-caption"/g).length, 5)
+  assert.match(markup, /publication-title">Ibex: A reconfigurable.*capability<\/p><p class="publication-authors">Senthur Raj, Manu/s)
+  assert.doesNotMatch(markup, /panel-info/)
 })
 
 test('panel descriptions stay in the page for screen readers and open in an unclipped bubble', async () => {
