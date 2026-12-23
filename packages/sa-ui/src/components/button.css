@@ -33,7 +33,7 @@
     position: absolute;
     inset: 0;
     z-index: 2;
-    background: currentColor;
+    background: var(--sa-frame-color, currentColor);
     opacity: .92;
     pointer-events: none;
     -webkit-mask-image: var(--sa-button-rule-h, var(--sketch-rule-h)), var(--sa-button-rule-h, var(--sketch-rule-h)), var(--sa-button-rule-v, var(--sketch-rule-v)), var(--sa-button-rule-v, var(--sketch-rule-v));

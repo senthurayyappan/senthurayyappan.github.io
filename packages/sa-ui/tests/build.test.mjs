@@ -44,6 +44,16 @@ test('core CSS owns the readable system font stack', async () => {
   assert.match(fonts, /--sa-font-display:\s*['\"]?Chelsea Market['\"]?,/)
 })
 
+test('dark theme keeps the red sides and outlines blocks in a softened text colour', async () => {
+  const core = await readFile(new URL('dist/sa-ui.css', packageRoot), 'utf8')
+  const dark = core.match(/data-sa-theme=['"]?dark[^{]*\{([^}]*)\}/)[1]
+
+  assert.match(dark, /--sa-surface:\s*var\(--sa-charcoal\)/)
+  assert.match(dark, /--sa-frame-color:\s*color-mix\(in srgb,\s*var\(--sa-text\) 75%,\s*var\(--sa-surface\)\)/)
+  assert.match(dark, /--sa-edge-color:\s*var\(--sa-frame-color\)/)
+  assert.doesNotMatch(dark, /--sa-side:/)
+})
+
 test('temporary public compatibility font is absent', async () => {
   await assert.rejects(
     stat(new URL('../../public/fonts/senthur-handwriting.woff', packageRoot)),

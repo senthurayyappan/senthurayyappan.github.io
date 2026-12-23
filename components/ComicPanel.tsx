@@ -1,7 +1,10 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
-import React from 'react';
+import React, { useId, useRef } from 'react';
 import { Panel } from '@senthur/sa-ui/react';
+import { PanelBubble, usePanelBubble } from './PanelBubble';
 
 interface ComicPanelProps {
   /** Optional: URL for the background image */
@@ -12,10 +15,10 @@ interface ComicPanelProps {
   title?: string;
   /** Optional: Position for the corner caption */
   titlePosition?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
-  /** Optional: Content for the description block */
+  /** Optional: Shown in a speech bubble on hover, focus or tap. Needs a title to point at */
   description?: React.ReactNode;
-  /** Optional: Position for the description block */
-  descriptionPosition?: 'top' | 'bottom';
+  /** Plain-text description for screen readers. Needed when `description` is not a string */
+  descriptionText?: string;
   /** Content to render inside the panel (e.g., speech bubbles) */
   children?: React.ReactNode;
   /** Additional CSS classes for grid layout or custom styling */
@@ -36,7 +39,7 @@ const ComicPanel: React.FC<ComicPanelProps> = ({
   title,
   titlePosition = 'top-left', // Default title position
   description,
-  descriptionPosition = 'bottom', // Default description position
+  descriptionText = typeof description === 'string' ? description : undefined,
   children,
   className = '',
   childrenClassName = '',
@@ -44,16 +47,17 @@ const ComicPanel: React.FC<ComicPanelProps> = ({
   newTab = true, // Default to opening in new tab
   priority = false, // Default to not prioritizing
 }) => {
-  // Determine the CSS class for the title/caption
-  const titleClass = `text ${titlePosition}`;
-  // Determine the CSS class for the description
-  const descriptionClass = `description description-${descriptionPosition}`;
+  const descriptionId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const { open, setOpen, handlers } = usePanelBubble(Boolean(title && description));
 
   return (
     <Panel
+      ref={panelRef}
       className={`${className} comic-cell relative`}
       surfaceClassName={`panel ${href ? 'panel-link-hover' : ''} h-full w-full`}
       interactive={Boolean(href)}
+      {...handlers}
     >
         {imageSrc && (
           <Image
@@ -67,11 +71,22 @@ const ComicPanel: React.FC<ComicPanelProps> = ({
           />
         )}
 
-        {/* Render title/caption - Add z-index to ensure they are above the link overlay */}
-        {title && <p className={`${titleClass} relative z-10`}>{title}</p>}
+        {title && (description ? (
+          <PanelBubble
+            open={open}
+            onOpenChange={setOpen}
+            panelRef={panelRef}
+            title={title}
+            titlePosition={titlePosition}
+          >
+            {description}
+          </PanelBubble>
+        ) : (
+          <p className={`text ${titlePosition}`}>{title}</p>
+        ))}
 
-        {/* Render description - Add z-index */}
-        {description && <div className={`${descriptionClass} relative z-10`}>{description}</div>}
+        {/* The bubble only exists while it is open, so the page keeps its text here. */}
+        {descriptionText && <span id={descriptionId} className="sr-only">{descriptionText}</span>}
 
         {/* Children Wrapper */}
         <div className={`relative z-0 ${childrenClassName} h-full overflow-auto`}>
@@ -87,6 +102,7 @@ const ComicPanel: React.FC<ComicPanelProps> = ({
             data-sketch="off"
             {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             aria-label={title || 'Panel link'}
+            aria-describedby={descriptionText ? descriptionId : undefined}
           />
         )}
     </Panel>

@@ -2,7 +2,7 @@
   .sa-panel-cell {
     --sa-extrude-depth-rest: var(--sa-panel-depth-rest, 8px);
     --sa-extrude-depth-hover: var(--sa-panel-depth-hover, 15px);
-    --sa-extrude-side: var(--sa-side-color, var(--sa-accent));
+    --sa-extrude-side: var(--sa-side-color, var(--sa-side));
     --sa-extrude-bottom: var(--sa-bottom-color, var(--sa-blue));
     --sa-extrude-edge-width: var(--sa-panel-edge-width, 2px);
     --sa-extrude-edge: var(--sa-edge-color, var(--text, var(--sa-black)));
@@ -19,7 +19,7 @@
     inset: 0;
     z-index: 2;
     color: inherit;
-    background: currentColor;
+    background: var(--sa-frame-color, currentColor);
     pointer-events: none;
     -webkit-mask-image: var(--sketch-rule-h), var(--sketch-rule-h), var(--sketch-rule-v), var(--sketch-rule-v);
     mask-image: var(--sketch-rule-h), var(--sketch-rule-h), var(--sketch-rule-v), var(--sketch-rule-v);

@@ -90,14 +90,21 @@
   --shiki-token-punctuation: #8996a3;
   --shiki-token-link: #a5b4fc;
 
-  --muted: var(--sa-blue);
+  --muted: var(--sa-blue-on-surface);
+
+  /* One size for the home page intro, the latest-post summary and the sidebar. */
+  --site-text-size: 1rem;
 }
+
+@media (min-width: 640px) {
+  :root { --site-text-size: 1.125rem; }
+}
+
+.landing-intro,
+.latest-post-summary { font-size: var(--site-text-size); }
 
 .dark {
   --dot-color: var(--sa-white);
-  /* Article links. --sa-blue on --sa-black is 3.7:1, under the 4.5:1 body-text floor;
-     this is the same hue, lightened to 5.3:1. */
-  --muted: #009899;
 }
 
 .site-shell {
@@ -201,7 +208,7 @@
   gap: 10px;
   padding: 10px 0 10px 4px;
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--site-text-size);
   font-weight: 500;
   line-height: 1.2;
   transition: color 180ms ease;
@@ -565,7 +572,7 @@ html::before {
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: currentColor;
+  background: var(--sa-frame-color, currentColor);
   pointer-events: none;
 }
 
@@ -593,15 +600,17 @@ html::before {
   color: var(--sa-black);
   border: 0;
   margin:0;
-  padding:3px 16px 6px;
+  padding:5px 16px 8px;
+  line-height: 1.25;
   position: absolute;
-  z-index: 1;
+  z-index: 21;
+  pointer-events: none;
   font-size: clamp(0.75rem, 2vw, 1rem);
   font-family: var(--font-reading);
   font-weight: 500;
 }
 
-.panel .text::after { color: var(--sa-black); }
+.panel .text::after { color: var(--sa-black); background: currentColor; }
 
 /* Keep the dithered artwork free of filters and transforms. Both create new
    composited surfaces in Chromium and can leave high-frequency dots corrupted
@@ -696,11 +705,6 @@ html::before {
   font-size: clamp(0.75rem, 2vw, 1rem);
 }
 
-.dark .panel .speech {
-  background-color: var(--sa-white);
-  border-color: var(--sa-black);
-}
-
 .panel .speech:before {
   border:solid 12px transparent;
   border-left:solid 12px var(--sa-black);
@@ -712,11 +716,6 @@ html::before {
   position:absolute;
   transform:skew(-15deg);
   width:0;
-}
-
-.dark .panel .speech:before {
-  border-left-color: var(--sa-white);
-  border-top-color: var(--sa-white);
 }
 
 .panel .speech:after {
@@ -732,49 +731,117 @@ html::before {
   width:0;
 }
 
-.panel .description {
-  position: absolute;
-  left: 0;
-  right: 0;
-  background-color: rgba(255, 255, 255, 1.0);
-  color: var(--sa-black);
-  padding: clamp(4px, 1vw, 6px) clamp(8px, 1.5vw, 12px) clamp(8px, 1.5vw, 12px);
-  margin: 0;
-  border: 0;
-  font-family: inherit;
-  font-size: clamp(0.75rem, 2vw, 1rem);
-  text-align: justify;
-  z-index: 1;
+/* Descriptions. The bubble is a hand-drawn balloon with the panels' red and blue sides,
+   drawn by components/bubbleShape.ts. It is portalled to <body> and never takes the
+   pointer, so a panel underneath it can still be hovered and clicked. */
+/* Grows out of the tip of the tail, then the face lifts off the page and shows the sides,
+   as a panel does on hover. Closing draws it back into the tail. */
+.panel-bubble {
+  z-index: 30;
+  width: max-content;
+  transform-origin: var(--bubble-tip-x, 18px) var(--bubble-tip-y, -30px);
+  animation: panel-bubble-grow 240ms cubic-bezier(.16, 1, .3, 1);
+}
+.panel-bubble[data-corner='right'] { --bubble-tip-x: calc(100% - 26px); }
+.panel-bubble[data-side='top'] { --bubble-tip-y: calc(100% + 22px); }
+.panel-bubble[data-state='closed'] { animation: panel-bubble-shrink 110ms ease-in forwards; }
+[data-radix-popper-content-wrapper]:has(> .panel-bubble) { pointer-events: none; }
+.panel-bubble:focus { outline: none; }
+
+/* The padding holds the extruded sides, so they count when the bubble is placed. */
+.panel-bubble__balloon {
+  position: relative;
+  padding: 0 8px 8px 0;
+}
+
+.panel-bubble__front {
+  position: relative;
+  animation: panel-bubble-lift 260ms 70ms var(--sa-ease-extrude) backwards;
+}
+
+.panel-bubble__shape { position: absolute; top: 0; left: 0; overflow: visible; }
+.panel-bubble__side,
+.panel-bubble__bottom { stroke: var(--sa-edge-color, var(--sa-text)); stroke-width: 2px; stroke-linejoin: round; }
+.panel-bubble__side { fill: var(--sa-side); }
+.panel-bubble__bottom { fill: var(--sa-blue); }
+.panel-bubble__face { fill: var(--sa-white); stroke: var(--sa-black); stroke-width: 2px; stroke-linejoin: round; }
+.panel-bubble__sketch { fill: none; stroke: var(--sa-black); stroke-width: .6px; stroke-linejoin: round; }
+
+.panel-bubble__text {
+  position: relative;
   box-sizing: border-box;
-  line-height: normal;
+  padding: .85em 1.3em .95em;
+  color: var(--sa-black);
+  font-family: var(--font-reading);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
 }
 
-.panel .description::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  left: 0;
-  height: 5px;
-  background: var(--sa-black);
-  pointer-events: none;
-  -webkit-mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
-  mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
+@keyframes panel-bubble-grow {
+  from { opacity: 0; transform: scale(.35); }
+  40% { opacity: 1; }
 }
 
-/* ComicPanel builds this class as `description-${descriptionPosition}`, so neither
-   name ever appears as a literal in the source. Do not "clean these up" on the
-   strength of a grep. */
-.panel .description-top {
-  top: 0;
+/* The sides wait for the lift, or the red would show past the tip of the tail. */
+.panel-bubble__balloon > .panel-bubble__shape { animation: panel-bubble-sides 110ms 100ms ease-out backwards; }
+
+@keyframes panel-bubble-sides {
+  from { opacity: 0; }
 }
 
-.panel .description-top::after { bottom: 0; }
-
-.panel .description-bottom {
-  bottom: 0;
+/* Starts at the back of the extrusion, where the face hides both sides. */
+@keyframes panel-bubble-lift {
+  from { transform: translate(8px, 8px); }
 }
 
-.panel .description-bottom::after { top: 0; }
+@keyframes panel-bubble-shrink {
+  to { opacity: 0; transform: scale(.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-bubble,
+  .panel-bubble[data-state='closed'],
+  .panel-bubble__balloon > .panel-bubble__shape,
+  .panel-bubble__front { animation: none; }
+}
+
+/* Opens the bubble where there is no hover. The title lets taps through to the link
+   under it; only this button takes them. */
+.panel-info {
+  position: relative;
+  display: inline-grid;
+  width: 1.3em;
+  height: 1.3em;
+  margin-left: .45em;
+  place-items: center;
+  vertical-align: -.2em;
+  color: var(--sa-white);
+  background: var(--sa-blue);
+  border-radius: 50%;
+  font-size: .95em;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.panel-info::before { content: ''; position: absolute; inset: -12px; }
+.panel-info:focus-visible { outline: 2px solid var(--sa-red); outline-offset: 2px; }
+
+/* Room for the button beside the longest titles in a two-column phone grid. */
+@media (hover: none) and (max-width: 767px) {
+  .panel .text { padding-inline: 8px; }
+  .panel-info { margin-left: .3em; }
+}
+
+/* With a mouse the whole panel opens the bubble. A linked panel also opens it on
+   keyboard focus; one without a link keeps the button for that. */
+@media (hover: hover) {
+  .panel-link-hover .panel-info { display: none; }
+  .panel-info:not(:focus-visible) { position: absolute; opacity: 0; pointer-events: none; }
+}
 
 .panel-link-hover {
   position: relative;
@@ -830,7 +897,7 @@ html::before {
   line-height: 1.2;
 }
 
-.latest-post-date::before { color: var(--sa-black); }
+.latest-post-date::before { color: var(--sa-black); background: currentColor; }
 
 .hover\:shadow-glow:hover {
   box-shadow: 0 0 8px 2px var(--accent, 0.1);
@@ -959,7 +1026,7 @@ html::before {
 
 .blog-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .blog-tag-cell {
-  --sa-side-color: var(--accent);
+  --sa-side-color: var(--sa-side);
 }
 
 .blog-tags button,
@@ -987,7 +1054,7 @@ html::before {
 }
 
 .blog-tags button:hover {
-  color: var(--sa-blue);
+  color: var(--sa-blue-on-surface);
   background: transparent;
 }
 
@@ -998,13 +1065,6 @@ html::before {
   transform: none;
 }
 
-.dark .blog-tags button:not(.is-active) {
-  color: var(--sa-black);
-  background: var(--sa-white);
-}
-
-.dark .blog-tags button:not(.is-active):hover { color: var(--sa-blue); }
-
 .article-hero::after,
 .article-figure__frame::after {
   content: '';
@@ -1012,7 +1072,7 @@ html::before {
   inset: 0;
   z-index: 2;
   color: var(--text);
-  background: currentColor;
+  background: var(--sa-frame-color, currentColor);
   pointer-events: none;
   -webkit-mask-image: var(--sketch-rule-h), var(--sketch-rule-h), var(--sketch-rule-v), var(--sketch-rule-v);
   mask-image: var(--sketch-rule-h), var(--sketch-rule-h), var(--sketch-rule-v), var(--sketch-rule-v);
@@ -1048,19 +1108,7 @@ html::before {
 
 .blog-post-panel { min-height: clamp(340px, 38vw, 430px); }
 
-.blog-post-panel .description {
-  padding: 0;
-  text-align: left;
-}
-
-.blog-panel-caption { position: relative; }
-
-.blog-panel-caption > p {
-  margin: 0;
-  padding: 8px 12px 9px;
-  font-size: clamp(.78rem, 1.3vw, .94rem);
-  line-height: 1.35;
-}
+.blog-panel-caption > p { margin: 0 0 9px; }
 
 .blog-panel-details {
   position: relative;
@@ -1068,7 +1116,7 @@ html::before {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px 10px 10px 12px;
+  padding-top: 10px;
 }
 
 .blog-panel-details::before {
@@ -1127,13 +1175,12 @@ html::before {
 .engagement-eye-icon { width: 1.35rem; height: 1.35rem; color: var(--sa-red); }
 .blog-panel-image-tags {
   position: absolute;
-  bottom: 100%;
+  bottom: 10px;
   left: 10px;
   display: inline-flex;
   min-height: 18px;
   flex-wrap: wrap;
   gap: 5px;
-  padding-bottom: 6px;
   pointer-events: none;
 }
 .blog-panel-image-tags > .sa-tag {
@@ -1240,7 +1287,7 @@ html::before {
   font-weight: 700;
 }
 
-.article-view-count strong { color: var(--sa-blue); }
+.article-view-count strong { color: var(--sa-blue-on-surface); }
 
 .article-engagement::before {
   content: '';
@@ -1259,7 +1306,7 @@ html::before {
 .article-like-cell {
   --sa-extrude-depth-rest: 5px;
   --sa-extrude-depth-hover: 10px;
-  --sa-extrude-side: var(--sa-accent);
+  --sa-extrude-side: var(--sa-side);
   --sa-extrude-bottom: var(--sa-blue);
   --sa-extrude-edge-width: 1.5px;
   display: inline-block;
@@ -1285,7 +1332,7 @@ html::before {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: currentColor;
+  background: var(--sa-frame-color, currentColor);
   pointer-events: none;
   -webkit-mask-image: var(--tag-rule-h), var(--tag-rule-h), var(--tag-rule-v), var(--tag-rule-v);
   mask-image: var(--tag-rule-h), var(--tag-rule-h), var(--tag-rule-v), var(--tag-rule-v);
@@ -1299,12 +1346,12 @@ html::before {
 
 .article-like-button > :not(.article-like-button__face) { position: relative; z-index: 1; }
 .article-like-button__icon { color: var(--sa-red); font-size: 1.3rem; line-height: .8; }
-.article-like-button strong { min-width: 1.2em; color: var(--sa-blue); font-size: .8rem; }
-.article-like-button.is-liked { color: var(--sa-blue); }
+.article-like-button strong { min-width: 1.2em; color: var(--sa-blue-on-surface); font-size: .8rem; }
+.article-like-button.is-liked { color: var(--sa-blue-on-surface); }
 .article-like-button:disabled { cursor: wait; opacity: .7; }
 @media (hover: hover) {
   .article-like-cell:hover .article-like-button,
-  .article-like-cell:focus-within .article-like-button { color: var(--sa-blue); }
+  .article-like-cell:focus-within .article-like-button { color: var(--sa-blue-on-surface); }
 }
 
 .article-heading { position: relative; scroll-margin-top: 42px; }
@@ -1389,7 +1436,7 @@ html::before {
   position: absolute;
   inset: 0;
   color: var(--text);
-  background: currentColor;
+  background: var(--sa-frame-color, currentColor);
   pointer-events: none;
   -webkit-mask-image: var(--tag-rule-h), var(--tag-rule-h), var(--tag-rule-v), var(--tag-rule-v);
   mask-image: var(--tag-rule-h), var(--tag-rule-h), var(--tag-rule-v), var(--tag-rule-v);
@@ -1435,7 +1482,7 @@ html::before {
 .article-code-wrap { position: relative; margin: 2rem 0; }
 .article-code-wrap pre { margin: 0; padding-top: 2.3rem; border-radius: 0; }
 .article-code-label { position: absolute; top: 8px; right: 12px; z-index: 2; color: var(--sa-white); font: 600 .68rem/1 var(--font-reading); letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
-.article-code-wrap pre::after { color: var(--sa-white); }
+.article-code-wrap pre::after { color: var(--sa-frame-color, var(--sa-white)); }
 .article-prose :not(pre) > code { padding: .1em .35em; color: var(--text); background: color-mix(in srgb, var(--sa-yellow) 24%, transparent); font: 500 .86em/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: normal; word-spacing: normal; }
 .article-heading :not(pre) > code { font-size: .72em; vertical-align: .08em; }
 
@@ -1501,7 +1548,7 @@ html::before {
 .article-pagination-cell {
   --sa-extrude-depth-rest: 5px;
   --sa-extrude-depth-hover: 11px;
-  --sa-extrude-side: var(--sa-accent);
+  --sa-extrude-side: var(--sa-side);
   --sa-extrude-bottom: var(--sa-blue);
   --sa-extrude-edge-width: 1.5px;
   min-width: 0;
@@ -1526,7 +1573,7 @@ html::before {
   position: absolute;
   inset: 0;
   color: var(--text);
-  background: currentColor;
+  background: var(--sa-frame-color, currentColor);
   pointer-events: none;
   -webkit-mask-image: var(--sketch-rule-h), var(--sketch-rule-h), var(--sketch-rule-v), var(--sketch-rule-v);
   mask-image: var(--sketch-rule-h), var(--sketch-rule-h), var(--sketch-rule-v), var(--sketch-rule-v);

@@ -9,13 +9,31 @@ type LikeResponse = {
   views?: number
 }
 
-export function BlogLikeCount({ slug }: { slug: string }) {
+const countsCache = new Map<string, LikeResponse>()
+
+/** Fetches a post's counts and remembers them for the next time they are shown. */
+export async function loadCounts(slug: string): Promise<LikeResponse | undefined> {
   const apiUrl = engagementApiUrl()
-  const [likes, setLikes] = useState(0)
-  const [views, setViews] = useState(0)
+  if (!apiUrl) return undefined
+  try {
+    const visitor = getVisitorId()
+    const response = await fetch(`${postEngagementUrl(apiUrl, slug, 'likes')}?viewer=${encodeURIComponent(visitor)}`)
+    if (!response.ok) return undefined
+    const data: LikeResponse = await response.json()
+    countsCache.set(slug, data)
+    return data
+  } catch {
+    return undefined
+  }
+}
+
+export function BlogLikeCount({ slug }: { slug: string }) {
+  const [likes, setLikes] = useState(() => countsCache.get(slug)?.likes ?? 0)
+  const [views, setViews] = useState(() => countsCache.get(slug)?.views ?? 0)
 
   useEffect(() => {
-    setLikes(getLocalLiked(slug) ? 1 : 0)
+    let current = true
+    if (!countsCache.has(slug)) setLikes(getLocalLiked(slug) ? 1 : 0)
 
     function handleLocalLikeChange(event: Event) {
       const detail = (event as CustomEvent<{ slug: string; liked: boolean }>).detail
@@ -24,19 +42,17 @@ export function BlogLikeCount({ slug }: { slug: string }) {
 
     window.addEventListener('senthur-blog-like-change', handleLocalLikeChange)
 
-    if (apiUrl) {
-      const visitor = getVisitorId()
-      fetch(`${postEngagementUrl(apiUrl, slug, 'likes')}?viewer=${encodeURIComponent(visitor)}`)
-        .then((response) => (response.ok ? response.json() : Promise.reject()))
-        .then((data: LikeResponse) => {
-          setLikes(data.likes)
-          setViews(data.views ?? 0)
-        })
-        .catch(() => setLikes(getLocalLiked(slug) ? 1 : 0))
-    }
+    void loadCounts(slug).then((data) => {
+      if (!current || !data) return
+      setLikes(data.likes)
+      setViews(data.views ?? 0)
+    })
 
-    return () => window.removeEventListener('senthur-blog-like-change', handleLocalLikeChange)
-  }, [apiUrl, slug])
+    return () => {
+      current = false
+      window.removeEventListener('senthur-blog-like-change', handleLocalLikeChange)
+    }
+  }, [slug])
 
   return (
     <span className="blog-engagement-counts">

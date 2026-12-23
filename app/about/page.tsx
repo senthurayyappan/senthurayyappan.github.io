@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <div className="comic grid grid-cols-2 md:grid-cols-3 gap-2 grid-rows-[minmax(200px,1fr)_minmax(200px,1fr)_auto_auto]">
       {/* Header Panel */}    
-      <ComicPanel description="Senthur Ayyappan, PhD Student @ Neurobionics Lab, U-M" className='col-span-2 row-span-2' titlePosition='bottom-right' imageSrc='/about/sa-header.jpg' />
+      <ComicPanel title="Senthur Ayyappan" description="PhD Student @ Neurobionics Lab, U-M" className='col-span-2 row-span-2' titlePosition='bottom-right' imageSrc='/about/sa-header.jpg' />
 
       <ComicPanel
         className="col-span-2 md:col-span-1 row-span-2 h-full" 

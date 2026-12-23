@@ -66,7 +66,7 @@ test('portfolio polish CSS keeps the required visual contracts', async () => {
   assert.doesNotMatch(globals, /\.comic-menu-button\s*\{[^}]*box-shadow/s)
   assert.match(globals, /\.article-engagement\s*\{[^}]*width:\s*100%/s)
   assert.match(globals, /\.blog-panel-details\s*\{[^}]*justify-content:\s*space-between/s)
-  assert.match(globals, /\.blog-panel-image-tags\s*\{[^}]*position:\s*absolute[^}]*bottom:\s*100%/s)
+  assert.match(globals, /\.blog-panel-image-tags\s*\{[^}]*position:\s*absolute[^}]*bottom:\s*10px/s)
   assert.match(globals, /@media \(max-width: 767px\)[\s\S]*?\.blog-panel-dateline\s*\{\s*white-space:\s*normal/)
   assert.match(
     globals,
@@ -74,7 +74,7 @@ test('portfolio polish CSS keeps the required visual contracts', async () => {
   )
 })
 
-test('blog cards overlay tags above a one-row metadata footer', async () => {
+test('blog cards show the title and tags, and leave the summary to the bubble', async () => {
   const markup = await renderComponent('../components/BlogExplorer.tsx', 'BlogExplorer', {
     posts: [{
       slug: 'ballbot-always-wins',
@@ -90,10 +90,47 @@ test('blog cards overlay tags above a one-row metadata footer', async () => {
     }],
   })
 
-  assert.match(markup, /blog-panel-image-tags.*blog-panel-dateline.*blog-engagement-counts/s)
-  assert.doesNotMatch(markup, /blog-panel-details[^>]*>.*blog-panel-image-tags/s)
-  assert.match(markup, /aria-label="0 views"/)
-  assert.match(markup, /aria-label="0 likes"/)
+  assert.match(markup, /The Ballbot Always Wins.*blog-panel-image-tags/s)
+  assert.match(markup, /<span id="([^"]+)" class="sr-only">Origin story<\/span>.*aria-describedby="\1"/s)
+  assert.doesNotMatch(markup, /blog-panel-details|panel-bubble/)
+})
+
+test('panel descriptions stay in the page for screen readers and open in an unclipped bubble', async () => {
+  const markup = await renderComponent('../components/ComicPanel.tsx', 'default', {
+    title: 'Project', description: 'What it does', href: '/project',
+  })
+  const bubble = await readFile(new URL('../components/PanelBubble.tsx', import.meta.url), 'utf8')
+  const globals = await readFile(new URL('../app/globals.css', import.meta.url), 'utf8')
+
+  assert.match(markup, /class="sr-only">What it does</)
+  assert.match(markup, /aria-label="About Project" aria-expanded="false"/)
+  assert.match(bubble, /<Popover\.Portal>/)
+  assert.match(globals, /:has\(> \.panel-bubble\)\s*\{\s*pointer-events:\s*none/)
+})
+
+test('speech bubble shows its red and blue sides below and to the right, tail included', async () => {
+  const result = await build({
+    entryPoints: [new URL('../components/bubbleShape.ts', import.meta.url).pathname],
+    bundle: true, format: 'esm', write: false,
+  })
+  const { bubbleShape, TAIL_HEIGHT } = await import(`data:text/javascript,${encodeURIComponent(result.outputFiles[0].text)}`)
+  const ys = (path) => [...path.matchAll(/-?[\d.]+ (-?[\d.]+)/g)].map((match) => Number(match[1]))
+
+  const xs = (path) => [...path.matchAll(/(-?[\d.]+) -?[\d.]+/g)].map((match) => Number(match[1]))
+
+  for (const side of ['top', 'bottom']) {
+    for (const corner of ['left', 'right']) {
+      const { face, sides } = bubbleShape(240, 80, side, corner, 8)
+      assert.doesNotMatch(face, /NaN/)
+      assert.deepEqual(new Set(sides.map(({ tone }) => tone)), new Set(['side', 'bottom']))
+      // The tail points at the panel: up when the bubble is below it, down when above.
+      const heights = ys(face)
+      const tip = side === 'bottom' ? Math.min(...heights) : Math.max(...heights)
+      assert.ok(side === 'bottom' ? tip < 3 - TAIL_HEIGHT : tip > 77 + TAIL_HEIGHT)
+      const tipX = xs(face)[heights.indexOf(tip)]
+      assert.ok(corner === 'left' ? tipX < 25 : tipX > 215)
+    }
+  }
 })
 
 test('article engagement follows the prose and table-of-contents layout', async () => {

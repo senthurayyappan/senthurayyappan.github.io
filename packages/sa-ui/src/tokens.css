@@ -1,6 +1,7 @@
 @layer sa.tokens {
   :where(.sa-root) {
     --sa-black: #15130d;
+    --sa-charcoal: #201e19;
     --sa-white: #f6f4ee;
     --sa-off-white: #e8e4da;
     --sa-yellow: #f9c90a;
@@ -20,6 +21,8 @@
     --sa-surface: var(--sa-white);
     --sa-text: var(--sa-black);
     --sa-accent: var(--sa-red);
+    --sa-side: var(--sa-red);
+    --sa-blue-on-surface: var(--sa-blue);
     --sa-motion-fast: 150ms;
     --sa-motion-normal: 180ms;
     --sa-motion-sketch: 280ms;
@@ -48,8 +51,15 @@
   }
 
   :where(.sa-root[data-sa-theme='dark'], .sa-root.dark) {
-    --sa-surface: var(--sa-black);
+    /* A soft charcoal rather than the ink itself. Blocks keep the red sides
+       they have in light mode, and their outlines take the text colour at
+       75%, mixed solid so the coloured faces do not show through. */
+    --sa-surface: var(--sa-charcoal);
     --sa-text: var(--sa-white);
     --sa-accent: var(--sa-yellow);
+    --sa-frame-color: color-mix(in srgb, var(--sa-text) 75%, var(--sa-surface));
+    --sa-edge-color: var(--sa-frame-color);
+    /* --sa-blue is 3.4:1 on charcoal. Text takes this lighter step of the hue, 6.6:1. */
+    --sa-blue-on-surface: #2bb5b4;
   }
 }

@@ -74,7 +74,7 @@ const RecentUpdates: React.FC = () => {
               {latestPostTitle}
             </h2>
 
-            <p className="w-full leading-relaxed text-sm sm:text-base">
+            <p className="latest-post-summary w-full leading-relaxed">
               {latestPostSummary}
             </p>
           </div>
@@ -85,7 +85,7 @@ const RecentUpdates: React.FC = () => {
       {/* Writing Section */}
       <div className="flex-1">
         <div className="">
-          <p className="landing-intro w-full leading-relaxed text-base sm:text-lg font-normal">
+          <p className="landing-intro w-full leading-relaxed font-normal">
             Hello there! I&rsquo;m a PhD student in Robotics at the University of
             Michigan, working with Prof. Elliott Rouse in the Neurobionics Lab.
             My research focuses on robot codesign: how a robot&rsquo;s
@@ -101,7 +101,7 @@ const RecentUpdates: React.FC = () => {
           <span className="text-xs font-medium tracking-tight mb-2 sm:mb-4 opacity-60">Recommendations</span>
           <Link
             href={languageUrl}
-            className="sa-link recommendation-link text-[var(--sa-blue)]"
+            className="sa-link recommendation-link text-[var(--sa-blue-on-surface)]"
             target="_blank"
             rel="noopener noreferrer"
           >

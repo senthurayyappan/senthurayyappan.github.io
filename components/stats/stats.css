@@ -12,10 +12,10 @@
 
    CHART COLOUR. Two hues carry every chart, both taken straight from the brand
    palette: --sa-blue = worked by hand, --sa-green = AI-assisted. Measured against
-   this site's own surfaces (#f6f4ee light, #15130d dark), the pair clears the
-   lightness band, CVD separation (worst adjacent ΔE 14.4 protan), the
-   normal-vision floor (15.6) and 3:1 contrast -- in BOTH modes, which is why
-   there is no re-stepped dark column for them.
+   the light surface (#f6f4ee), the pair clears the lightness band, CVD separation
+   (worst adjacent ΔE 14.4 protan), the normal-vision floor (15.6) and 3:1 contrast.
+   On the dark surface (#201e19) that blue drops to 3.4:1, so dark mode takes a
+   lighter step of each hue (ΔE 15.7 protan, 16.9 normal, both over 3:1).
 
    One measured deviation, deliberate: --sa-blue has OKLCH chroma 0.091 against a
    0.10 floor. It cannot be fixed at this hue. #007d7e sits on the sRGB gamut
@@ -37,7 +37,7 @@
    --------------------------------------------------------------------------- */
 
 .stats {
-  /* Series identity -- brand tokens, unchanged in both themes. */
+  /* Series identity -- brand tokens; .dark .stats takes a lighter step of each. */
   --stats-human: var(--sa-blue);
   --stats-ai: var(--sa-green);
   /* Not a series: the recessive neutral a breakdown's "other (n)" fold row draws
@@ -81,14 +81,15 @@
   word-spacing: inherit;
 }
 
-/* Only the ramp is re-stepped for the dark surface; the two series hues clear
-   every check against both surfaces unchanged. */
+/* Lighter steps for the dark surface: see CHART COLOUR above. */
 .dark .stats {
+  --stats-human: #009899;
+  --stats-ai: #8ba62c;
   --stats-heat-0: color-mix(in srgb, var(--text) 10%, transparent);
-  --stats-heat-1: #485c00;
-  --stats-heat-2: #576f00;
-  --stats-heat-3: var(--sa-green);
-  --stats-heat-4: #83a103;
+  --stats-heat-1: #576f00;
+  --stats-heat-2: var(--sa-green);
+  --stats-heat-3: #8ba62c;
+  --stats-heat-4: #a3bd45;
 }
 
 /* -------------------------------------------------------------------- layout */
@@ -120,11 +121,10 @@
 
 /* Deliberately does NOT pin the extrusion colours. sa-ui's default is
 
-     .sa-panel-cell { --sa-extrude-side: var(--sa-side-color, var(--sa-accent)); }
+     .sa-panel-cell { --sa-extrude-side: var(--sa-side-color, var(--sa-side)); }
 
-   and --sa-accent is brand red in light and yellow in dark, which is how every other
-   panel on this site behaves. Pinning the side face yellow made these cards the only
-   ones that did not answer the theme toggle. Only the edge width is set, matching
+   and --sa-side is brand red in both themes, which is how every other panel on this
+   site behaves. Only the edge width is set, matching
    `.latest-post-cell` and `.article-like-cell`; the bottom face already defaults to
    --sa-blue. */
 .stats-card {
@@ -187,7 +187,7 @@
 }
 
 .stats-empty a:hover,
-.stats-empty a:focus-visible { color: var(--sa-blue); }
+.stats-empty a:focus-visible { color: var(--sa-blue-on-surface); }
 
 /* ------------------------------------------------------------------- filters */
 
@@ -237,11 +237,11 @@
 .stats-date-field:hover,
 .stats-date-field[data-state='open'] {
   border-bottom-style: solid;
-  border-bottom-color: var(--sa-blue);
-  color: var(--sa-blue);
+  border-bottom-color: var(--sa-blue-on-surface);
+  color: var(--sa-blue-on-surface);
 }
 
-.stats-date-field:focus-visible { outline: 2px solid var(--sa-blue); outline-offset: 2px; }
+.stats-date-field:focus-visible { outline: 2px solid var(--sa-blue-on-surface); outline-offset: 2px; }
 
 .stats-rangebar-span {
   margin-left: auto;
@@ -282,7 +282,7 @@
   white-space: nowrap;
 }
 
-.stats-presets .sa-button:hover { color: var(--sa-blue); }
+.stats-presets .sa-button:hover { color: var(--sa-blue-on-surface); }
 
 .stats-presets .sa-button.is-active {
   color: var(--sa-blue-text);
@@ -341,7 +341,7 @@
    `display` is restated because .sa-mark ships `inline`, which would collapse the
    button's flex layout. */
 .stats-date-popover .stats-day {
-  --sa-mark-color: var(--sa-blue);
+  --sa-mark-color: var(--sa-blue-on-surface);
   display: flex;
 }
 
@@ -670,6 +670,7 @@
 }
 
 .stats-foot a { text-decoration: underline; text-underline-offset: .2em; }
+.dark .stats-stale { color: #ff7582; }
 .stats-stale { color: var(--sa-red); font-weight: 600; }
 
 /* ------------------------------------------------------------------ skeleton */

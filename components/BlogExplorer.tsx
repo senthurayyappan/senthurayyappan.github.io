@@ -1,9 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Metadata } from '@/app/blog/utils'
 import ComicPanel from './ComicPanel'
-import { BlogLikeCount } from './BlogLikeCount'
+import { BlogLikeCount, loadCounts } from './BlogLikeCount'
 import { Button } from '@senthur/sa-ui/react'
 
 export type BlogIndexPost = {
@@ -19,6 +19,11 @@ export function BlogExplorer({ posts }: { posts: BlogIndexPost[] }) {
     () => ['All', ...Array.from(new Set(posts.flatMap((post) => post.metadata.tags || []))).sort()],
     [posts],
   )
+
+  // The counts live in a bubble that mounts on hover. Fetch them first so it opens filled in.
+  useEffect(() => {
+    posts.forEach((post) => void loadCounts(post.slug))
+  }, [posts])
 
   const filteredPosts = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -69,9 +74,6 @@ export function BlogExplorer({ posts }: { posts: BlogIndexPost[] }) {
               titlePosition="top-right"
               description={
                 <div className="blog-panel-caption">
-                  <span className="blog-panel-image-tags" aria-label="Topics">
-                    {(post.metadata.tags || []).map((tag) => <span className="sa-tag" data-sa-tone="blue" key={tag}>{tag}</span>)}
-                  </span>
                   <p>{post.metadata.summary}</p>
                   <div className="blog-panel-details">
                     <span className="blog-panel-dateline">
@@ -83,10 +85,14 @@ export function BlogExplorer({ posts }: { posts: BlogIndexPost[] }) {
                   </div>
                 </div>
               }
-              descriptionPosition="bottom"
+              descriptionText={post.metadata.summary}
               href={`/blog/${post.slug}`}
               newTab={false}
-            />
+            >
+              <span className="blog-panel-image-tags" aria-label="Topics">
+                {(post.metadata.tags || []).map((tag) => <span className="sa-tag" data-sa-tone="blue" key={tag}>{tag}</span>)}
+              </span>
+            </ComicPanel>
           ))}
         </div>
       ) : (

@@ -40,7 +40,7 @@ export default function Page() {
           titlePosition="bottom-right"
           childrenClassName="pt-12 px-8"
           imagePosition="0% 40%"
-          description='Before starting my PhD, I led the Open-Source Leg hardware and software ecosystem—now used by more than 25 research groups worldwide.'
+          title='Before starting my PhD, I led the Open-Source Leg hardware and software ecosystem—now used by more than 25 research groups worldwide.'
           priority={true}
         >
         </ComicPanel>

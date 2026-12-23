@@ -35,8 +35,8 @@
     left: calc(100% - var(--sa-extrude-current-depth));
     width: var(--sa-extrude-current-depth);
     height: 100%;
-    background: var(--sa-extrude-side, var(--sa-accent));
-    border: var(--sa-extrude-edge-width, 1.5px) solid var(--sa-extrude-edge, var(--sa-text));
+    background: var(--sa-extrude-side, var(--sa-side));
+    border: var(--sa-extrude-edge-width, 1.5px) solid var(--sa-extrude-edge, var(--sa-edge-color, var(--sa-text)));
     transform: skewY(45deg);
     transform-origin: 0 0;
   }
@@ -49,7 +49,7 @@
     width: 100%;
     height: var(--sa-extrude-current-depth);
     background: var(--sa-extrude-bottom, var(--sa-blue));
-    border: var(--sa-extrude-edge-width, 1.5px) solid var(--sa-extrude-edge, var(--sa-text));
+    border: var(--sa-extrude-edge-width, 1.5px) solid var(--sa-extrude-edge, var(--sa-edge-color, var(--sa-text)));
     transform: skewX(45deg);
     transform-origin: 0 0;
   }
