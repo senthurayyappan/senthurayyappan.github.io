@@ -57,7 +57,7 @@ import '@senthur/sa-ui/styles.css'
 import '@senthur/sa-ui/fonts.css'
 ```
 
-The font import is optional. Omit it when the application does not use the handwriting font.
+The font import is optional. It loads Overlock for text and Chelsea Market for headings; without it, text falls back to the system sans-serif font.
 
 For a smaller CSS contract, import the required source modules directly:
 

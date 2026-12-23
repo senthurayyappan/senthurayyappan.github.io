@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { FontSwitch } from './font-switch'
 import { ThemeSwitch } from './theme-switch'
 import { SketchArrow } from './SketchArrow'
 import { Button } from '@senthur/sa-ui/react'
@@ -105,7 +104,6 @@ function SocialRow() {
 function PreferenceControls() {
   return (
     <div className="site-preferences">
-      <FontSwitch />
       <ThemeSwitch />
     </div>
   )

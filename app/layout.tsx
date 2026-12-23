@@ -2,7 +2,6 @@ import '@senthur/sa-ui/styles.css'
 import '@senthur/sa-ui/fonts.css'
 import './globals.css'
 import type { Metadata } from 'next'
-import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { Navbar } from '@/components/nav'
 import Footer from '@/components/footer'
@@ -50,10 +49,6 @@ export const metadata: Metadata = {
   manifest: '/logo/favicons/site.webmanifest',
 }
 
-// Handwriting everywhere is the default, except in article bodies, which stay in Geist
-// unless the reader explicitly chose "full" -- data-font-preference marks that choice.
-const fontPreferenceScript = "const a=matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(forced-colors: active)').matches,d=document.documentElement;let p=null;try{p=localStorage.getItem('sa-font-preference')}catch{}if(p==='full'||(p!=='selective'&&!a))d.classList.add('font-handwritten');if(p==='full')d.dataset.fontPreference='full'"
-
 export default function RootLayout({
   children,
 }: {
@@ -62,12 +57,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} h-full sa-root`}
+      className={`${GeistMono.variable} h-full sa-root`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: fontPreferenceScript }} />
-      </head>
       <body className="antialiased min-h-full">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <LinkSketches />

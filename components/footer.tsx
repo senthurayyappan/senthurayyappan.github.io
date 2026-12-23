@@ -27,7 +27,7 @@ export default function Footer() {
           </a>
         </li>
       </ul>
-      <p className="footer-handwriting text-muted text-sm">
+      <p className="footer-note text-muted text-sm">
         © {new Date().getFullYear()} <span className="hidden sm:inline">Senthur Ayyappan</span><span className="sm:hidden">SA</span>
       </p>
     </footer>

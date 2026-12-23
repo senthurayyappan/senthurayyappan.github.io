@@ -32,11 +32,8 @@
 
    Brand red stays reserved for UI accent and never becomes a series colour.
 
-   TRACKING. The site ships two faces and they want opposite tracking: the sans
-   face is set tight, the handwriting face carries .08em/.16em from `body` and
-   collides without it. Hard-coding either one is what made this page render the
-   handwriting "raw". Every tracked rule below reads a token instead, and the
-   whole set is redefined under .font-handwritten.
+   TRACKING. Overlock is spaced to be set as drawn, so running text takes none;
+   small caps labels open up and the large numerals close slightly.
    --------------------------------------------------------------------------- */
 
 .stats {
@@ -57,10 +54,10 @@
   --stats-heat-4: #576f00;
 
   /* Tracking, per face. See TRACKING above. */
-  --stats-track: -0.01em;
-  --stats-track-label: .07em;
-  --stats-track-value: -0.035em;
-  --stats-track-hero: -0.045em;
+  --stats-track: 0em;
+  --stats-track-label: .05em;
+  --stats-track-value: -.01em;
+  --stats-track-hero: -.015em;
 
   /* Chart chrome: recessive, solid hairlines, never dashed */
   --stats-grid: color-mix(in srgb, var(--text) 12%, transparent);
@@ -74,21 +71,9 @@
   letter-spacing: var(--stats-track);
 }
 
-/* The handwriting face brings its own metrics -- body sets .08em/.16em and the
-   glyphs need them. Display sizes take a smaller positive step rather than the
-   negative one, because tracking that reads as tight at 54px reads as a collision
-   in a face with this much overshoot. */
-.font-handwritten .stats {
-  --stats-track: .08em;
-  --stats-track-label: .09em;
-  --stats-track-value: .03em;
-  --stats-track-hero: .015em;
-}
-
 /* Chrome's UA sheet resets letter- and word-spacing on form controls, and `font:
    inherit` does not carry them back -- they are not part of the font shorthand.
-   Without this the presets and the date fields are the only text on the page that
-   ignores the font preference. */
+   Without this the presets and the date fields would ignore the page's tracking. */
 .stats button,
 .stats input,
 .stats-date-popover button {
@@ -169,6 +154,7 @@
   gap: .3rem;
   margin: 0;
   color: var(--stats-muted);
+  font-family: var(--font-reading);
   font-size: .78rem;
   font-weight: 600;
   letter-spacing: var(--stats-track-label);
@@ -424,9 +410,7 @@
 .stats-hint svg { width: 12px; height: 12px; }
 
 /* Radix portals this to <body>, so it is outside `.stats` and cannot read the
-   tracking tokens -- and it would otherwise inherit body's tracking as a computed
-   px value, which is .08em of a 16px body applied to 12px text. Restated here at
-   the size it is actually set in. */
+   tracking tokens. Restated here. */
 .stats-hint-content {
   max-width: 22rem;
   border-radius: 0;
@@ -435,8 +419,6 @@
   letter-spacing: normal;
   text-transform: none;
 }
-
-.font-handwritten .stats-hint-content { letter-spacing: .08em; }
 
 /* -------------------------------------------------------------------- charts */
 

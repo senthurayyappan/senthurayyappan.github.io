@@ -124,7 +124,7 @@
   align-self: start;
   padding-right: 32px;
   border-right: 0;
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-reading);
 }
 
 .sidenav::after,
@@ -194,11 +194,6 @@
 
 .sidenav-list li:last-child::after { display: none; }
 
-/* No letter-spacing here on purpose. .sidenav-list is one of the selectors in the
-   display-font group below, which sets var(--font-display) and .08em together --
-   that font is the handwriting in every mode, so the tracking it was tuned with
-   should ride along. This rule used to pin -0.01em, a Geist value, and being the
-   more specific selector it won everywhere and cramped the labels. */
 .sidenav-list a {
   display: flex;
   align-items: center;
@@ -301,24 +296,6 @@
 .site-icon-button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-.site-font-icon {
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  font-size: .85rem;
-  font-synthesis: none;
-  line-height: 1;
-  word-spacing: normal;
-}
-
-.site-font-button[aria-pressed='true'] .site-font-icon {
-  font-family: var(--font-handwriting);
-}
-
-.site-font-placeholder {
-  display: block;
-  width: 24px;
-  height: 24px;
 }
 
 .site-theme-button svg { display: block; width: 19px; height: 19px; }
@@ -477,9 +454,7 @@
 
    This used to be the starter template's prose block plus Tailwind @apply rules
    layered on top, with the article rules forcing their way back in with !important.
-   One casualty: `tracking-tight` on .prose h2/h3 outranked the display-font group's
-   .08em, so article headings set the handwriting at -0.025em -- the same cramping
-   that was fixed on the article title. Headings now take the group's tracking. */
+   Headings take their tracking from the display-font group. */
 .prose { font-family: var(--font-reading); }
 
 .prose a {
@@ -622,7 +597,7 @@ html::before {
   position: absolute;
   z-index: 1;
   font-size: clamp(0.75rem, 2vw, 1rem);
-  font-family: var(--font-display);
+  font-family: var(--font-reading);
   font-weight: 500;
 }
 
@@ -909,12 +884,6 @@ html::before {
 .rough-annotation { pointer-events: none !important; }
 
 /* Blog index */
-/* No letter-spacing here on purpose, for the same reason as .sidenav-list a: `h1` is
-   one of the selectors in the display-font group at the bottom of this file, which
-   sets var(--font-display) and .08em together, and that font is the handwriting in
-   every mode. This rule used to pin -.045em, a Geist value, and being the more
-   specific selector it won -- at the 5rem cap that is -3.6px, enough to run the two
-   l's of a title like "Ballbot" into one another. */
 .article-header h1 {
   margin: 0;
   font-family: var(--font-display);
@@ -1217,10 +1186,6 @@ html::before {
   line-height: 1.2;
 }
 
-/* Deliberately not .latest-post-date: it is named in the display-font group at the
-   bottom of this file, which sets the handwriting and its .08em and, being later at
-   equal specificity, wins. Listing it here would be two declarations that never
-   apply -- which is exactly how the h1 above went unnoticed. */
 .blog-panel-dateline,
 .article-meta-timing {
   font-family: var(--font-reading);
@@ -1508,7 +1473,7 @@ html::before {
 .article-prose .footnotes > h2 { position: static; width: auto; height: auto; margin: 0 0 .6rem; overflow: visible; clip: auto; white-space: normal; color: var(--text); font: 650 .74rem/1 var(--font-reading); letter-spacing: .06em; text-transform: uppercase; }
 .article-prose .footnotes li { scroll-margin-top: 42px; }
 .article-prose .footnotes p { margin: .3em 0; }
-.article-prose [data-footnote-backref] { margin-left: .3em; font-family: var(--font-geist-sans), sans-serif; text-decoration: none; }
+.article-prose [data-footnote-backref] { margin-left: .3em; font-family: system-ui, sans-serif; text-decoration: none; }
 
 .article-prose blockquote { margin: 2rem 0; padding: .25rem 0 .25rem 1.4rem; color: color-mix(in srgb, var(--text) 72%, transparent); font-size: 1.08em; font-style: italic; }
 .article-prose blockquote p { color: inherit; }
@@ -1529,17 +1494,6 @@ html::before {
   pointer-events: none;
   -webkit-mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
   mask: var(--sketch-rule-h) center / 100% 100% no-repeat;
-}
-
-/* Long-form text reads in Geist. The default "handwriting everywhere" mode keeps the
-   handwriting on headings, the TOC and labels but not on paragraphs; a reader who
-   explicitly picks it with the Aa toggle gets it here too (app/layout.tsx). */
-.font-handwritten:not([data-font-preference='full']) .article-prose {
-  --font-reading: var(--sa-font-reading);
-  font-synthesis: auto;
-  font-variant-ligatures: normal;
-  letter-spacing: normal;
-  word-spacing: normal;
 }
 
 .article-pagination { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; margin-top: 64px; padding-top: 34px; }
@@ -1618,28 +1572,40 @@ html::before {
   .article-pagination__newer .article-pagination-card > span { justify-content: flex-start; }
 }
 
-/* Use the personal handwriting for short display text. Keep long text in Geist. */
+/* Headings use the display face. It has one weight, so font-synthesis stops the
+   browser from faking a bold. */
 h1,
 h2,
 h3,
 h4,
 h5,
 h6,
+.recommendation-link {
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-variant-ligatures: common-ligatures contextual;
+  letter-spacing: normal;
+}
+
+/* Short interface text. Tracking is normal because Overlock is spaced to be set as
+   drawn; .sidenav would otherwise pass its tight tracking down. */
 .sidenav-list,
 .panel .text,
 .panel .speech,
 .landing-intro,
-.recommendation-link,
 .latest-post-date,
 .blog-tags button,
 .blog-empty button,
 .article-like-button,
 .article-pagination-card,
-.footer-handwriting,
+.footer-note,
 .site-footer .sa-link {
-  font-family: var(--font-display);
+  font-family: var(--font-reading);
   font-synthesis: none;
   font-variant-ligatures: common-ligatures contextual;
-  letter-spacing: .08em;
-  word-spacing: .16em;
+  letter-spacing: normal;
+}
+
+:where(code, pre, kbd, samp) {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
 }

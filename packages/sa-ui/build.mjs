@@ -5,7 +5,7 @@ await rm(new URL('dist', import.meta.url), { recursive: true, force: true })
 
 const cssBuild = {
   bundle: true,
-  loader: { '.woff': 'file' },
+  loader: { '.woff2': 'file' },
   assetNames: 'fonts/[name]',
   logLevel: 'info',
 }

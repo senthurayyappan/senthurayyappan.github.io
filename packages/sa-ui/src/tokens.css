@@ -13,8 +13,10 @@
     /* Ink on green, not the white the other cool hue takes: #f6f4ee over #728c16
        is 3.5:1, under the 4.5:1 text floor, while #15130d clears it at 4.8:1. */
     --sa-green-text: #15130d;
-    --sa-font-reading: var(--font-geist-sans, ui-sans-serif), system-ui, sans-serif;
+    --sa-font-reading: ui-sans-serif, system-ui, sans-serif;
+    --sa-font-display: var(--sa-font-reading);
     --font-reading: var(--sa-font-reading);
+    --font-display: var(--sa-font-display);
     --sa-surface: var(--sa-white);
     --sa-text: var(--sa-black);
     --sa-accent: var(--sa-red);

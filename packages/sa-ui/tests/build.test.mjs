@@ -19,17 +19,29 @@ test('build emits core and optional font CSS', async () => {
   assert.match(core, /--sa-black:\s*#15130d/)
   assert.match(core, /@layer sa\.tokens/)
   assert.doesNotMatch(core, /@font-face/)
-  assert.match(fonts, /font-family:\s*['\"]Senthur Handwriting['\"]/)
-  await stat(new URL('dist/fonts/senthur-handwriting.woff', packageRoot))
+  const faces = [
+    'overlock-latin-400-normal',
+    'overlock-latin-400-italic',
+    'overlock-latin-700-normal',
+    'overlock-latin-700-italic',
+    'chelsea-market-latin-400-normal',
+  ]
+  for (const face of faces) {
+    const file = `fonts/${face}.woff2`
+    assert.ok(fonts.includes(file), `${file} is not referenced`)
+    await stat(new URL(`dist/${file}`, packageRoot))
+  }
 })
 
 test('core CSS owns the readable system font stack', async () => {
   const core = await readFile(new URL('dist/sa-ui.css', packageRoot), 'utf8')
   const fonts = await readFile(new URL('dist/sa-ui-fonts.css', packageRoot), 'utf8')
 
-  assert.match(core, /--sa-font-reading:\s*var\(--font-geist-sans, ui-sans-serif\),\s*system-ui,\s*sans-serif/)
+  assert.match(core, /--sa-font-reading:\s*ui-sans-serif,\s*system-ui,\s*sans-serif/)
   assert.match(core, /--font-reading:\s*var\(--sa-font-reading\)/)
-  assert.doesNotMatch(fonts, /--font-reading:\s*var\(--font-geist-sans/)
+  assert.match(core, /--font-display:\s*var\(--sa-font-display\)/)
+  assert.match(fonts, /--sa-font-reading:\s*['\"]?Overlock['\"]?,/)
+  assert.match(fonts, /--sa-font-display:\s*['\"]?Chelsea Market['\"]?,/)
 })
 
 test('temporary public compatibility font is absent', async () => {

@@ -70,7 +70,7 @@ test('portfolio polish CSS keeps the required visual contracts', async () => {
   assert.match(globals, /@media \(max-width: 767px\)[\s\S]*?\.blog-panel-dateline\s*\{\s*white-space:\s*normal/)
   assert.match(
     globals,
-    /\.footer-handwriting,\s*\.site-footer \.sa-link\s*\{[^}]*font-family:\s*var\(--font-display\)[^}]*font-synthesis:\s*none[^}]*font-variant-ligatures:\s*common-ligatures contextual[^}]*letter-spacing:\s*\.08em[^}]*word-spacing:\s*\.16em/s,
+    /\.footer-note,\s*\.site-footer \.sa-link\s*\{[^}]*font-family:\s*var\(--font-reading\)[^}]*font-synthesis:\s*none[^}]*font-variant-ligatures:\s*common-ligatures contextual[^}]*letter-spacing:\s*normal/s,
   )
 })
 
