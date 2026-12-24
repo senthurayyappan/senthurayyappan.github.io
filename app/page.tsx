@@ -17,7 +17,7 @@ export default function Page() {
           title="About" 
           className='col-span-1 row-span-2' 
           titlePosition='bottom-right' 
-          imageSrc='/sa-about.jpg' 
+          imageSrc='/sa-about.avif' 
           href='/about' 
           newTab={false}
           priority={true}
@@ -25,7 +25,7 @@ export default function Page() {
 
         <ComicPanel 
           className="col-span-1 md:row-span-2" 
-          imageSrc="/projects/ballbot-main.jpg" 
+          imageSrc="/projects/ballbot-tall.avif" 
           title="Projects" 
           titlePosition='bottom-right' 
           href="/projects" 
@@ -35,26 +35,26 @@ export default function Page() {
 
         <ComicPanel
           className='col-span-2 row-span-1'
-          imageSrc="/sa-intro.jpg"
+          imageSrc="/sa-intro.avif"
           titlePosition="bottom-right"
           childrenClassName="pt-12 px-8"
-          imagePosition="0% 40%"
+          imagePosition="100% 40%"
           title='Before starting my PhD, I led the Open-Source Leg hardware and software ecosystem—now used by more than 25 research groups worldwide.'
           priority={true}
         >
         </ComicPanel>
 
-        <ComicPanel imageSrc="/sa-publications.jpg" href="/publications" newTab={false}>
+        <ComicPanel imageSrc="/sa-publications.avif" href="/publications" newTab={false}>
           <p className="speech" style={{ position: 'absolute', top: '5%', right: '5%' }}>
             Publications
           </p>
         </ComicPanel>
 
-        <ComicPanel imageSrc="/sa-articles.jpg" title='Blog' titlePosition='bottom-right' href="/blog" newTab={false}/>
+        <ComicPanel imageSrc="/sa-articles.avif" title='Blog' titlePosition='bottom-right' href="/blog" newTab={false}/>
         <ComicPanel
              className="group-photo col-span-2 md:col-span-3 row-span-1"
              childrenClassName="!overflow-hidden"
-             imageSrc="/sa-socials.jpg"
+             imageSrc="/sa-socials.avif"
              imagePosition="50% 67%"
         >
           <div className="text bottom-left panel-socials">

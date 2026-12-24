@@ -9,6 +9,11 @@ import { ArticleToc } from '@/components/ArticleToc'
 import { formatDate, getBlogPosts } from 'app/blog/utils'
 import { baseUrl } from 'app/sitemap'
 
+// Link previews often lack AVIF support, so an AVIF post image needs a JPEG beside it.
+function shareImage(image?: string) {
+  return `${baseUrl}${image ? image.replace(/\.avif$/, '.jpg') : '/default.png'}`
+}
+
 export async function generateStaticParams() {
   return getBlogPosts().map((post) => ({ slug: post.slug }))
 }
@@ -18,7 +23,7 @@ export function generateMetadata({ params }) {
   if (!post) return
 
   const { title, publishedAt, updatedAt, summary, image, tags } = post.metadata
-  const ogImage = image ? `${baseUrl}${image}` : `${baseUrl}/default.png`
+  const ogImage = shareImage(image)
 
   return {
     title,
@@ -69,7 +74,7 @@ export default function Blog({ params }) {
             dateModified: post.metadata.updatedAt || post.metadata.publishedAt,
             description: post.metadata.summary,
             keywords: post.metadata.tags?.join(', '),
-            image: post.metadata.image ? `${baseUrl}${post.metadata.image}` : `${baseUrl}/default.png`,
+            image: shareImage(post.metadata.image),
             url: `${baseUrl}/blog/${post.slug}`,
             author: { '@type': 'Person', name: 'Senthur Ayyappan' },
           }),

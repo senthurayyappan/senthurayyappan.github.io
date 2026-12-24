@@ -11,12 +11,12 @@ export default function Page() {
   return (
     <div className="comic grid grid-cols-2 md:grid-cols-3 gap-2 grid-rows-[minmax(200px,1fr)_minmax(200px,1fr)_auto_auto]">
       {/* Header Panel */}    
-      <ComicPanel title="Senthur Ayyappan" description="PhD Student @ Neurobionics Lab, U-M" className='col-span-2 row-span-2' titlePosition='bottom-right' imageSrc='/about/sa-header.jpg' />
+      <ComicPanel title="Senthur Ayyappan" description="PhD Student @ Neurobionics Lab, U-M" className='col-span-2 row-span-2' titlePosition='bottom-right' imageSrc='/about/sa-header.avif' />
 
       <ComicPanel
         className="col-span-2 md:col-span-1 row-span-2 h-full" 
         title="Project Lead @ Open-Source Leg"
-        imageSrc='/about/sa-main.jpg'
+        imageSrc='/about/sa-main.avif'
         titlePosition="top-right"
         href='https://www.opensourceleg.org/'
         description='An end-to-end open-source platform that makes prosthetics research more accessible.'
@@ -62,8 +62,7 @@ export default function Page() {
         <ComicPanel
           className="h-full md:col-start-1 md:row-start-1"
           title="Research Intern @ DRDO | DEBEL"
-          imageSrc='/about/exo.jpg'
-          imagePosition='0% 90%'
+          imageSrc='/about/exo.avif'
           titlePosition="top-right"
           href='https://www.drdo.gov.in/drdo/labs-and-establishments/defence-bio-engineering-electro-medical-laboratory-debel'
           description='Worked on 2D modeling and simulation of a lower-limb powered exoskeleton'
@@ -72,8 +71,7 @@ export default function Page() {
         <ComicPanel
           className="h-full md:col-start-1 md:row-start-2"
           title="Research Intern @ IIT Madras"
-          imageSrc='/about/iitm.jpg'
-          imagePosition='10% 0%'
+          imageSrc='/about/iitm.avif'
           titlePosition="top-right"
           href='https://ed.iitm.ac.in/~robotics_lab/index.html'
           description='Developed a transformation-based approach to determine impedance parameters for teleoperated surgical robots'
@@ -83,7 +81,7 @@ export default function Page() {
           className="h-full md:col-start-2 md:row-start-1 md:col-span-2 md:row-span-2"
           title="Consultant @ Robotics and AI Institute"
           titlePosition="top-right"
-          imageSrc='/about/rai.jpg'
+          imageSrc='/about/rai.avif'
           href='https://rai-inst.com/'
           description='Worked on co-design of the next-generation Ultra-Mobility Vehicle (UMV)'
         />
@@ -91,7 +89,7 @@ export default function Page() {
         <ComicPanel
           className="h-full md:col-span-3"
           title="Team Lead @ Spider Tronix, NITT"
-          imageSrc='/about/spider.jpg'
+          imageSrc='/about/spider.avif'
           imagePosition='0% 30%'
           titlePosition="top-right"
           href='https://spider.nitt.edu/'
@@ -105,14 +103,14 @@ export default function Page() {
         title="CGPA: 8.44/10.0" 
         titlePosition="top-right"
         description='BTech in Production Engineering with a minor degree in CS'
-        imageSrc='/about/nitt.jpg'
+        imageSrc='/about/nitt.avif'
         imagePosition='0% 0%'
         href='https://www.nitt.edu/home/academics/departments/prod/'
       />
       
-      <ComicPanel className="col-span-1" imageSrc="/projects/ballbot-main.jpg" title="Projects" titlePosition='bottom-right' href="/projects" newTab={false}/>
+      <ComicPanel className="col-span-1" imageSrc="/projects/ballbot-tall.avif" title="Projects" titlePosition='bottom-right' href="/projects" newTab={false}/>
 
-      <ComicPanel className='row-span-1' imageSrc="/sa-publications.jpg" href="/publications" newTab={false}>
+      <ComicPanel className='row-span-1' imageSrc="/sa-publications.avif" href="/publications" newTab={false}>
           <p className="speech" style={{ position: 'absolute', top: '5%', right: '5%' }}>
             Publications
           </p>

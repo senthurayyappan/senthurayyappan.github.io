@@ -6,28 +6,28 @@ const Projects = [
     title: 'Open-Source Leg',
     description: 'An end-to-end open-source powered robotic leg for prosthetics research',
     href: 'https://opensourceleg.org/',
-    imageSrc: '/projects/osl-v2.jpg',
+    imageSrc: '/projects/osl-v2.avif',
     className: 'col-span-2 row-span-2'
   },
   {
     title: 'onshape-robotics-toolkit',
     description: 'A python library to facilitate interaction with Onshape\'s REST API and to export CAD assemblies to URDF/MJCFs',
     href: 'https://github.com/neurobionics/onshape-robotics-toolkit',
-    imageSrc: '/about/rai.jpg',
+    imageSrc: '/about/rai.avif',
     className: 'col-span-1 row-span-2'
   },
   {
     title: 'anton',
     description: 'An open-source generative design framework built with Python, Taichi, and Blender',
     href: 'https://github.com/senthurayyappan/anton',
-    imageSrc: '/projects/anton.jpg',
+    imageSrc: '/projects/anton.avif',
     className: 'col-span-1 row-span-1'
   },     
   {
     title: 'robot-ci',
     description: 'A CI/CD tool to build an up-to-date operating system/image for single board computers that can be used headless/GUI-less to control autonomous / remote robotic systems.',
     href: 'https://github.com/neurobionics/robot-ci',
-    imageSrc: '/projects/robot-ci.jpg',
+    imageSrc: '/projects/robot-ci.avif',
     imagePosition: 'top center',
     className: 'col-span-2 row-span-1'
   },
@@ -35,35 +35,35 @@ const Projects = [
     title: 'ROB311',
     description: 'A robot with 3 wheels that can balance on top of a basketball for the inaugural Robotics Undergraduate Curriculum at Michigan Robotics.',
     href: 'https://github.com/michiganrobotics/rob311',
-    imageSrc: '/projects/ballbot-main.jpg',
+    imageSrc: '/projects/ballbot-main.avif',
     className: 'col-span-2 row-span-2'
   },   
   {
     title: 'arboc',
     description: 'A garden variety hyper-redundant underwater snake robot',
     href: 'https://github.com/senthurayyappan/Arboc',
-    imageSrc: '/projects/arboc.jpg',
+    imageSrc: '/projects/arboc.avif',
     className: 'col-span-1 row-span-1'
   },
   {
     title: 'ibex',
     description: 'Robot with a dynamic wheelbase and an adaptive thrust based friction optimization mechanism',
     href: 'https://ieeexplore.ieee.org/document/9196571',
-    imageSrc: '/projects/ibex.jpg',
+    imageSrc: '/projects/ibex.avif',
     className: 'col-span-1 row-span-1'
   },
   {
     title: 'oslsim',
     description: 'A ROS package that provides the necessary interfaces to simulate the Open-source leg (OSL) in Gazebo',
     href: 'https://github.com/senthurayyappan/oslsim',
-    imageSrc: '/projects/oslsim.jpg',
+    imageSrc: '/projects/oslsim.avif',
     className: 'col-span-1 row-span-1'
   },
   {
     title: 'import-G-code',
     description: 'Imports G-code files into Blender 2.80+ as a collection of layers which can then be animated or exported',
     href: 'https://github.com/senthurayyappan/import-G-code',
-    imageSrc: '/projects/gcode.jpg',
+    imageSrc: '/projects/gcode.avif',
     className: 'col-span-1 row-span-1'
   },
 
