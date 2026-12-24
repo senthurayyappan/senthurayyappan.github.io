@@ -72,9 +72,8 @@
 .text-muted { color: inherit; }
 
 :root {
-  --dot-spacing: 4px;
-  --dot-opacity: 0.01;
-  --dot-color: var(--sa-black);
+  --film-veil: 70%;
+  --grain-veil: 55%;
 
   /* Code palette, read by Shiki's css-variables theme (app/blog/markdown.ts). Code
      blocks stay dark in both themes; every colour clears 6:1 on --sa-black. */
@@ -102,10 +101,6 @@
 
 .landing-intro,
 .latest-post-summary { font-size: var(--site-text-size); }
-
-.dark {
-  --dot-color: var(--sa-white);
-}
 
 .site-shell {
   width: min(calc(100% - 64px), 1180px);
@@ -532,27 +527,32 @@ table {
   color: var(--accent);
 }
 
-/* --- Halftone Effect --- */
-html::before {
-  content: '';
-  position: fixed; /* Cover the viewport */
-  inset: 0;
-  /* Use two offset radial gradients for a staggered effect */
-  background-image: 
-    radial-gradient(circle, var(--dot-color) 1.5px, transparent 1.5px), /* Increased dot opacity slightly */
-    radial-gradient(circle, var(--dot-color) 1.5px, transparent 1.5px);
-  background-size: var(--dot-spacing) var(--dot-spacing); /* Dot spacing */
-  background-position: 0 0, var(--dot-spacing) var(--dot-spacing); /* Offset the second layer */
-  opacity: var(--dot-opacity); /* Keep overall opacity < 50% */
-  z-index: -1; /* Position behind content */
-  pointer-events: none; /* Allow clicks to pass through */
+/* --- Old film ---
+   Streaks ("Vintage daguerreotype film", Film 185) over a soft grain ("Fine grunge and
+   scratches", Grunge 318), both from texturelabs.org. Each is one see-through tan, which
+   darkens the light page and lightens the dark one. They sit on the root element, so
+   they scroll with the page, and their sizes differ so the pair does not visibly repeat.
+   Two veils of the page colour set the strength: --film-veil fades everything, and
+   --grain-veil fades the grain alone. Higher is fainter. */
+html.sa-root {
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--background) var(--film-veil), transparent),
+      color-mix(in srgb, var(--background) var(--film-veil), transparent)
+    ),
+    url('/backgrounds/streaks.avif'),
+    linear-gradient(
+      color-mix(in srgb, var(--background) var(--grain-veil), transparent),
+      color-mix(in srgb, var(--background) var(--grain-veil), transparent)
+    ),
+    url('/backgrounds/grain.avif');
+  background-position: 0 0, right -120px top 0, 0 0, 0 0;
+  background-size: auto, 1640px, auto, 640px;
 }
 
-.dark html::before {
-   /* Use two offset radial gradients for dark mode */
-   background-image: 
-    radial-gradient(circle, var(--sa-white) 1.5px, transparent 1.5px), /* Use --sa-white for dots */
-    radial-gradient(circle, var(--sa-white) 1.5px, transparent 1.5px); /* Use --sa-white for dots */
+/* A quieter part of the streaks, since phones have text from edge to edge. */
+@media (max-width: 767px) {
+  html.sa-root { background-position: 0 0, right -1000px top 0, 0 0, 0 0; }
 }
 
 .comic {
