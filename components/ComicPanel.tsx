@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import React, { useId, useRef } from 'react';
+import React, { useId } from 'react';
 import { Panel } from '@senthur/sa-ui/react';
 import { PanelBubble, usePanelBubble } from './PanelBubble';
 
@@ -15,11 +15,13 @@ interface ComicPanelProps {
   title?: string;
   /** Optional: Position for the corner caption */
   titlePosition?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
-  /** Optional: Shown in a speech bubble on hover, focus or tap. Needs a title to point at */
+  /** Optional: Shown in a speech bubble inside the panel on hover, focus or tap. Needs a title */
   description?: string;
+  /** The point in the picture its speech bubble comes from, as fractions of its width and height */
+  subject?: readonly [number, number];
   /** Optional: Always shown, in a strip under the artwork. Replaces `children` */
   caption?: React.ReactNode;
-  /** Content to render inside the panel (e.g., speech bubbles) */
+  /** Content to render inside the panel over the artwork */
   children?: React.ReactNode;
   /** Additional CSS classes for grid layout or custom styling */
   className?: string;
@@ -39,6 +41,7 @@ const ComicPanel: React.FC<ComicPanelProps> = ({
   title,
   titlePosition = 'top-left', // Default title position
   description,
+  subject = [0.5, 0.5],
   caption,
   children,
   className = '',
@@ -48,8 +51,7 @@ const ComicPanel: React.FC<ComicPanelProps> = ({
   priority = false, // Default to not prioritizing
 }) => {
   const descriptionId = useId();
-  const panelRef = useRef<HTMLDivElement>(null);
-  const { open, setOpen, handlers } = usePanelBubble(Boolean(title && description));
+  const { panelRef, open, setOpen, handlers } = usePanelBubble(Boolean(title && description));
 
   const art = imageSrc && (
     <Image
@@ -76,20 +78,18 @@ const ComicPanel: React.FC<ComicPanelProps> = ({
 
         {title && (description ? (
           <PanelBubble
+            id={descriptionId}
             open={open}
             onOpenChange={setOpen}
-            panelRef={panelRef}
             title={title}
             titlePosition={titlePosition}
+            subject={subject}
           >
             {description}
           </PanelBubble>
         ) : (
           <p className={`text ${titlePosition}`}>{title}</p>
         ))}
-
-        {/* The bubble only exists while it is open, so the page keeps its text here. */}
-        {description && <span id={descriptionId} className="sr-only">{description}</span>}
 
         {caption && <div id={description ? undefined : descriptionId} className="panel-caption">{caption}</div>}
 

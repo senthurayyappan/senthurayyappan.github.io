@@ -183,12 +183,18 @@ test('interaction fallbacks follow the enhancer lifecycle', async () => {
 
     globalThis.window.matchMedia = () => ({ matches: true })
     const reducedMark = new Element()
-    const reducedRoot = {
-      querySelectorAll: () => [reducedMark],
-      addEventListener: () => assert.fail('reduced motion must use the static fallback'),
-      removeEventListener: () => {},
-    }
-    enhance(reducedRoot)()
+    const reducedImmediateMark = new Element()
+    reducedImmediateMark.dataset.saTrigger = 'immediate'
+    const reducedEvents = new Set()
+    const reducedCleanup = enhance({
+      querySelectorAll: () => [reducedMark, reducedImmediateMark],
+      addEventListener: (name) => reducedEvents.add(name),
+      removeEventListener: (name) => reducedEvents.delete(name),
+    })
+    assert.equal(reducedMark.dataset.saEnhanced, 'idle', 'reduced motion still hides the mark until hover')
+    assert.equal(reducedEvents.size, 4, 'reduced motion still responds to hover and focus')
+    assert.equal(reducedImmediateMark.dataset.saEnhanced, undefined, 'reduced motion keeps the still fallback')
+    reducedCleanup()
     assert.equal(reducedMark.dataset.saEnhanced, undefined)
 
     const css = await readFile(new URL('../dist/sa-ui.css', import.meta.url), 'utf8')

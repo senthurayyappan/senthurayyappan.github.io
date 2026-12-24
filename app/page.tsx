@@ -39,23 +39,19 @@ export default function Page() {
           titlePosition="bottom-right"
           childrenClassName="pt-12 px-8"
           imagePosition="100% 40%"
-          title='Before starting my PhD, I led the Open-Source Leg hardware and software ecosystem—now used by more than 25 research groups worldwide.'
+          title='Before my PhD, I led hardware and software for the Open-Source Leg, now used by more than 30 research groups worldwide.'
           priority={true}
         >
         </ComicPanel>
 
-        <ComicPanel imageSrc="/sa-publications.avif" href="/publications" newTab={false}>
-          <p className="speech" style={{ position: 'absolute', top: '5%', right: '5%' }}>
-            Publications
-          </p>
-        </ComicPanel>
+        <ComicPanel imageSrc="/sa-publications.avif" title='Publications' titlePosition='bottom-right' href="/publications" newTab={false}/>
 
         <ComicPanel imageSrc="/sa-articles.avif" title='Blog' titlePosition='bottom-right' href="/blog" newTab={false}/>
         <ComicPanel
              className="group-photo col-span-2 md:col-span-3 row-span-1"
              childrenClassName="!overflow-hidden"
              imageSrc="/sa-socials.avif"
-             imagePosition="50% 67%"
+             imagePosition="50% 50%"
         >
           <div className="text bottom-left panel-socials">
             <a className="sa-mark" data-sa-mark="circle" data-sa-trigger="interaction" href="https://github.com/senthurayyappan" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GitHubIcon /></a>

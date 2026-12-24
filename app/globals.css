@@ -699,120 +699,73 @@ html::before {
   left: -6px;
 }
 
+/* A title and its description. Nothing here takes the pointer, so the whole panel stays
+   one link. */
+.panel-note {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  container-type: size;
+  pointer-events: none;
+}
+
+/* Placed by components/bubblePlacement.ts, which also draws the outline. It grows out of
+   the tip of its tail. These are transitions, not keyframes, so leaving halfway through
+   turns the bubble around instead of making it jump. */
 .panel .speech {
-  background-color: var(--sa-white);
-  border:solid 2px var(--sa-black);
-  border-radius:4px;
-  display:inline-block;
-  margin:.5em;
-  padding:.5em 1em;
-  position:relative;
-  z-index: 1;
-  color: var(--sa-black);
-  font-family: inherit;
-  font-size: clamp(0.75rem, 2vw, 1rem);
-}
-
-.panel .speech:before {
-  border:solid 12px transparent;
-  border-left:solid 12px var(--sa-black);
-  border-top:solid 12px var(--sa-black);
-  bottom:-24px; /* Adjust as needed */
-  content:"";
-  height:0;
-  left:24px; /* Adjust as needed */
-  position:absolute;
-  transform:skew(-15deg);
-  width:0;
-}
-
-.panel .speech:after {
-  border:solid 10px transparent;
-  border-left:solid 10px var(--sa-white); /* Use theme color */
-  border-top:solid 10px var(--sa-white); /* Use theme color */
-  bottom:-19px; /* Adjust as needed */
-  content:"";
-  height:0;
-  left:27px; /* Adjust as needed */
-  position:absolute;
-  transform:skew(-15deg);
-  width:0;
-}
-
-/* Descriptions. The bubble is a hand-drawn balloon with the panels' red and blue sides,
-   drawn by components/bubbleShape.ts. It is portalled to <body> and never takes the
-   pointer, so a panel underneath it can still be hovered and clicked. */
-/* Grows out of the tip of the tail, then the face lifts off the page and shows the sides,
-   as a panel does on hover. Closing draws it back into the tail. */
-.panel-bubble {
-  z-index: 30;
-  width: max-content;
-  transform-origin: var(--bubble-tip-x, 18px) var(--bubble-tip-y, -30px);
-  animation: panel-bubble-grow 240ms cubic-bezier(.16, 1, .3, 1);
-}
-.panel-bubble[data-corner='right'] { --bubble-tip-x: calc(100% - 26px); }
-.panel-bubble[data-side='top'] { --bubble-tip-y: calc(100% + 22px); }
-.panel-bubble[data-state='closed'] { animation: panel-bubble-shrink 110ms ease-in forwards; }
-[data-radix-popper-content-wrapper]:has(> .panel-bubble) { pointer-events: none; }
-.panel-bubble:focus { outline: none; }
-
-/* The padding holds the extruded sides, so they count when the bubble is placed. */
-.panel-bubble__balloon {
-  position: relative;
-  padding: 0 8px 8px 0;
-}
-
-.panel-bubble__front {
-  position: relative;
-  animation: panel-bubble-lift 260ms 70ms var(--sa-ease-extrude) backwards;
-}
-
-.panel-bubble__shape { position: absolute; top: 0; left: 0; overflow: visible; }
-.panel-bubble__side,
-.panel-bubble__bottom { stroke: var(--sa-edge-color, var(--sa-text)); stroke-width: 2px; stroke-linejoin: round; }
-.panel-bubble__side { fill: var(--sa-side); }
-.panel-bubble__bottom { fill: var(--sa-blue); }
-.panel-bubble__face { fill: var(--sa-white); stroke: var(--sa-black); stroke-width: 2px; stroke-linejoin: round; }
-.panel-bubble__sketch { fill: none; stroke: var(--sa-black); stroke-width: .6px; stroke-linejoin: round; }
-
-.panel-bubble__text {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
   box-sizing: border-box;
-  padding: .85em 1.3em .95em;
+  width: max-content;
+  max-width: min(82%, 18rem);
+  padding: .75em 1.05em .85em;
   color: var(--sa-black);
-  font-family: var(--font-reading);
-  font-size: 1rem;
+  font-size: clamp(.8125rem, 2vw, 1rem);
   font-weight: 500;
-  line-height: 1.4;
-  text-wrap: balance;
+  line-height: 1.35;
+  text-wrap: pretty;
+  opacity: 0;
+  transform: scale(.82);
+  transition: opacity 120ms ease-in, transform 160ms ease-in;
 }
 
-@keyframes panel-bubble-grow {
-  from { opacity: 0; transform: scale(.35); }
-  40% { opacity: 1; }
+.panel .speech[data-open='true'] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 140ms ease-out, transform 340ms var(--sa-ease-extrude);
 }
 
-/* The sides wait for the lift, or the red would show past the tip of the tail. */
-.panel-bubble__balloon > .panel-bubble__shape { animation: panel-bubble-sides 110ms 100ms ease-out backwards; }
-
-@keyframes panel-bubble-sides {
-  from { opacity: 0; }
+.speech-shape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--sa-white);
+  stroke: var(--sa-black);
+  stroke-width: 2px;
+  stroke-linejoin: round;
 }
 
-/* Starts at the back of the extrusion, where the face hides both sides. */
-@keyframes panel-bubble-lift {
-  from { transform: translate(8px, 8px); }
+/* Long and low, to stay off the faces in a full-width group photo. */
+@container (min-width: 700px) {
+  .panel .speech { max-width: 30rem; }
 }
 
-@keyframes panel-bubble-shrink {
-  to { opacity: 0; transform: scale(.6); }
+/* Columns get this narrow on phones and small tablets. */
+@container (max-width: 220px) {
+  .panel .speech {
+    max-width: calc(100% - 12px);
+    padding: .55em .7em .65em;
+    font-size: .75rem;
+    line-height: 1.3;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel-bubble,
-  .panel-bubble[data-state='closed'],
-  .panel-bubble__balloon > .panel-bubble__shape,
-  .panel-bubble__front { animation: none; }
+  .panel .speech { transform: none; transition: none; }
 }
 
 /* Opens the bubble where there is no hover. The title lets taps through to the link
@@ -880,7 +833,7 @@ html::before {
 
 .panel-caption p { margin: 0; }
 .publication-panel { min-height: 270px; }
-.publication-title { font-weight: 700; line-height: 1.25; text-wrap: pretty; }
+.publication-title { line-height: 1.25; text-wrap: pretty; }
 .publication-authors {
   color: color-mix(in srgb, var(--sa-black) 72%, transparent);
   font-size: .82rem;
@@ -947,8 +900,8 @@ html::before {
 }
 
 /* Shaped to the photo, so that nobody in it is cropped: all of it on a phone, and only
-   the trees and grass trimmed on wider screens. */
-.group-photo { aspect-ratio: 8 / 5; align-self: start; }
+   the fence and grass trimmed on wider screens. */
+.group-photo { aspect-ratio: 45 / 26; align-self: start; }
 .group-photo .panel { min-height: 0; }
 @media (min-width: 768px) {
   .group-photo { aspect-ratio: 2.1 / 1; }

@@ -103,42 +103,50 @@ test('publications list every paper with its authors in view', async () => {
   assert.doesNotMatch(markup, /panel-info/)
 })
 
-test('panel descriptions stay in the page for screen readers and open in an unclipped bubble', async () => {
+test('panel descriptions stay in the page and open in a bubble inside their panel', async () => {
   const markup = await renderComponent('../components/ComicPanel.tsx', 'default', {
-    title: 'Project', description: 'What it does', href: '/project',
+    title: 'Project', titlePosition: 'top-right', description: 'What it does', href: '/project',
   })
   const bubble = await readFile(new URL('../components/PanelBubble.tsx', import.meta.url), 'utf8')
   const globals = await readFile(new URL('../app/globals.css', import.meta.url), 'utf8')
 
-  assert.match(markup, /class="sr-only">What it does</)
+  assert.match(markup, /class="panel-note"/)
+  assert.match(markup, /class="speech" data-open="false".*<span id="([^"]+)">What it does<.*aria-describedby="\1"/s)
   assert.match(markup, /aria-label="About Project" aria-expanded="false"/)
-  assert.match(bubble, /<Popover\.Portal>/)
-  assert.match(globals, /:has\(> \.panel-bubble\)\s*\{\s*pointer-events:\s*none/)
+  assert.doesNotMatch(bubble, /Portal/)
+  assert.match(globals, /\.panel-note\s*\{[^}]*inset:\s*0[^}]*pointer-events:\s*none/s)
 })
 
-test('speech bubble shows its red and blue sides below and to the right, tail included', async () => {
+test('speech bubbles stay in their panel, clear of the title, with the tail toward the subject', async () => {
   const result = await build({
-    entryPoints: [new URL('../components/bubbleShape.ts', import.meta.url).pathname],
+    entryPoints: [new URL('../components/bubblePlacement.ts', import.meta.url).pathname],
     bundle: true, format: 'esm', write: false,
   })
-  const { bubbleShape, TAIL_HEIGHT } = await import(`data:text/javascript,${encodeURIComponent(result.outputFiles[0].text)}`)
-  const ys = (path) => [...path.matchAll(/-?[\d.]+ (-?[\d.]+)/g)].map((match) => Number(match[1]))
+  const { placeBubble, subjectInPanel } = await import(`data:text/javascript,${encodeURIComponent(result.outputFiles[0].text)}`)
 
-  const xs = (path) => [...path.matchAll(/(-?[\d.]+) -?[\d.]+/g)].map((match) => Number(match[1]))
+  // A square picture in a wide panel loses its top and bottom.
+  assert.deepEqual(
+    subjectInPanel([0.5, 0.25], { width: 100, height: 100 }, { width: 200, height: 100 }, [0.5, 0.5]),
+    { x: 100, y: 0 },
+  )
 
-  for (const side of ['top', 'bottom']) {
-    for (const corner of ['left', 'right']) {
-      const { face, sides } = bubbleShape(240, 80, side, corner, 8)
-      assert.doesNotMatch(face, /NaN/)
-      assert.deepEqual(new Set(sides.map(({ tone }) => tone)), new Set(['side', 'bottom']))
-      // The tail points at the panel: up when the bubble is below it, down when above.
-      const heights = ys(face)
-      const tip = side === 'bottom' ? Math.min(...heights) : Math.max(...heights)
-      assert.ok(side === 'bottom' ? tip < 3 - TAIL_HEIGHT : tip > 77 + TAIL_HEIGHT)
-      const tipX = xs(face)[heights.indexOf(tip)]
-      assert.ok(corner === 'left' ? tipX < 25 : tipX > 215)
+  const panel = { width: 270, height: 250 }
+  const bubble = { width: 200, height: 80 }
+  for (let x = 0; x <= panel.width; x += 30) {
+    for (let y = 0; y <= panel.height; y += 25) {
+      const placed = placeBubble({ panel, bubble, titleTop: 32, titleBottom: 0, subject: { x, y } })
+      assert.doesNotMatch(placed.path, /NaN/)
+      const tipY = placed.y + placed.tip.y
+      const tipX = placed.x + placed.tip.x
+      assert.ok(placed.x >= 0 && placed.x + bubble.width <= panel.width)
+      assert.ok(placed.y > 32 && placed.y + bubble.height <= panel.height)
+      assert.ok(tipX >= 0 && tipX <= panel.width && tipY > 32 && tipY <= panel.height)
     }
   }
+
+  // With room to spare, the tip lands on the subject.
+  const placed = placeBubble({ panel: { width: 600, height: 500 }, bubble, titleTop: 32, titleBottom: 0, subject: { x: 300, y: 300 } })
+  assert.ok(Math.hypot(placed.x + placed.tip.x - 300, placed.y + placed.tip.y - 300) < 2)
 })
 
 test('article engagement follows the prose and table-of-contents layout', async () => {

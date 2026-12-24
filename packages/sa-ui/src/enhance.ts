@@ -144,18 +144,16 @@ export function enhance(root: EnhanceRoot = document): () => void {
     self.concat(elements).forEach((element) => {
       if (marks.has(element)) return
       marks.add(element)
-      if (reducedMotion) return
       if (getTrigger(element) === 'interaction') element.dataset.saEnhanced = 'idle'
-      else show(element)
+      // With reduced motion, the CSS fallback already shows a still mark.
+      else if (!reducedMotion) show(element)
     })
   }
 
-  if (!reducedMotion) {
-    root.addEventListener('pointerover', onPointerOver)
-    root.addEventListener('pointerout', onPointerOut)
-    root.addEventListener('focusin', onFocusIn)
-    root.addEventListener('focusout', onFocusOut)
-  }
+  root.addEventListener('pointerover', onPointerOver)
+  root.addEventListener('pointerout', onPointerOut)
+  root.addEventListener('focusin', onFocusIn)
+  root.addEventListener('focusout', onFocusOut)
   rescan()
 
   const cleanup = () => {

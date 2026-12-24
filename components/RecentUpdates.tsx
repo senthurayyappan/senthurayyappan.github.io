@@ -89,8 +89,8 @@ const RecentUpdates: React.FC = () => {
             Hello there! I&rsquo;m a PhD student in Robotics at the University of
             Michigan, working with Prof. Elliott Rouse in the Neurobionics Lab.
             My research focuses on robot codesign: how a robot&rsquo;s
-            mechanical design and control policy can co-evolve inside simulation
-            instead of being engineered one after the other.
+            mechanical design and control policy can be optimized together within a
+            physics simulation instead of being engineered one after the other.
           </p>
         </div>
       </div>
@@ -98,7 +98,7 @@ const RecentUpdates: React.FC = () => {
       {/* Typography Style Words */}
       <div className="flex items-center">
         <div className="flex flex-col items-start justify-center text-xl sm:text-3xl">
-          <span className="text-xs font-medium tracking-tight mb-2 sm:mb-4 opacity-60">Recommendations</span>
+          <span className="text-sm font-medium mb-1 sm:mb-2 opacity-50">Recommendations</span>
           <Link
             href={languageUrl}
             className="sa-link recommendation-link text-[var(--sa-blue-on-surface)]"
